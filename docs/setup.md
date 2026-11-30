@@ -55,12 +55,34 @@ video frames and logs, which do not belong in the repository. Fix appends `# Rep
 up, and creates one at the project root when there is none. Outside a git repository the check passes. Negated and
 wildcard patterns other than `**/` and trailing `/*` are not evaluated; ignore the check for such setups.
 
+## usersettings-gitignore
+
+Recommended. Same test as [gitignore](#gitignore) for the folder `UserSettings`. ReproShot keeps each user's AI
+provider, model, effort and the "Ask before sending" choice in `UserSettings/ReproShot.json`; committed, it would
+override the choices of everyone else. Unity's own `.gitignore` template line `/[Uu]ser[Ss]ettings/` counts. Fix
+appends `# Unity user settings` and `/UserSettings/`.
+
 ## upload-url
 
 Required. Fails when the upload URL is set and is not HTTPS, or when it is a Discord or Slack webhook. The URL is
 embedded in the build, so anyone with the build can post to it; a webhook there lets anyone write into your channel,
 and plain HTTP sends snapshots unencrypted. Use an endpoint of your own that accepts the zip. Fix clears the field
 after a confirmation dialog.
+
+## team-secrets
+
+Required. Fails when a value in `ProjectSettings/ReproShot.json` looks like a token or webhook URL: the redactor's
+bearer, `sk-`, `gh*_`, `github_pat_`, `xox*`, Discord and Slack webhook patterns, plus Atlassian (`ATATT`) and Linear
+(`lin_api_`) keys. The file is committed, so everyone with the repository can read it. There is no fix: remove the
+value from the file and replace the token at its provider, since it is already in the git history.
+
+## secret-storage
+
+Recommended. Fails when secrets are stored in EditorPrefs as plain text, because "Store secrets in the keychain" is
+off on the settings page or the OS keychain is not available. ReproShot uses the Windows Credential Manager, the macOS
+Keychain (`security`) or the Secret Service on Linux (`secret-tool`, package `libsecret-tools`). Plain text in
+EditorPrefs can be read by any program of your user account. Fix turns the keychain on when it is available. A secret
+still in EditorPrefs moves into the keychain the next time ReproShot reads it.
 
 ## memory
 
@@ -70,9 +92,10 @@ by quality. Fix halves the video width, down to 480 pixels at least.
 
 ## export-target
 
-Info. Names the configured destinations: Discord webhook, GitHub repo and token, and an AI provider. Webhook and token
-come from the environment variables `REPROSHOT_DISCORD_WEBHOOK` and `REPROSHOT_GITHUB_TOKEN` or from this user's
-EditorPrefs; the GitHub repo from EditorPrefs or the team setting `github.repo`. With none, snapshots stay local,
+Info. Names the configured destinations and the AI provider. Webhook URLs, tokens and keys come from an environment
+variable such as `REPROSHOT_DISCORD_WEBHOOK` or `REPROSHOT_GITHUB_TOKEN`, then from the OS keychain, then from
+EditorPrefs. GitHub also takes the token of a logged-in GitHub CLI (`gh auth token`), which ReproShot keeps in memory
+only. Team values such as `github.repo` come from `ProjectSettings/ReproShot.json`. With none, snapshots stay local,
 which is fine. "Test destinations" at the end of the wizard tests each configured destination.
 
 ## privacy

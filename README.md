@@ -12,7 +12,7 @@ Unity 6 with URP, HDRP or the Built-in pipeline. Needs the Input System package.
 ## Use
 
 1. Install the package. It starts by itself in play mode and in development builds.
-2. Press `F8`, or in VR hold both thumbstick clicks for 1 second. Controllers pulse when the snapshot is saved.
+2. Press `F8`, or in VR hold both thumbstick clicks for 1 second. Controllers pulse when the snapshot is saved; in the Editor, the Game view shows a notification.
    In the Editor the Game view must be visible: without a rendered frame, video and capture wait and log a warning.
 3. Open `Window > ReproShot` and pick the snapshot. Drag on the image to mark an area, on the capture or on any video
    frame of the timeline. Each box suggests the objects under it; Alt+click adds the object under the cursor. Notes
@@ -68,10 +68,14 @@ add `-reproShotAllowPublic` to send to a public repo.
 - Privacy: redaction of logs, notes and custom fields before anything is written, with editable patterns.
 - Player builds: in-game form with editable texts, categories, optional e-mail, upload to your own HTTPS endpoint
   after `ReproShot.SetUploadConsent(true)`. Testers' zips go in through Import in the window.
-- Destinations: Discord, GitHub and a generic webhook, plus Slack, Jira, Linear and Trello as Beta, each with a Test button. Secrets
-  come from environment variables or EditorPrefs, never from the project; team values such as the GitHub repo live in
-  `ProjectSettings/ReproShot.json`. A button per configured destination appears in the window.
+- Destinations: Discord, GitHub and a generic webhook, plus Slack, Jira, Linear and Trello as Beta, each with a Test button. A button per
+  configured destination appears in the window.
 - AI drafts: provider, key, model and effort, and whether each new box is drafted right away.
+- Settings in three places. Team values (GitHub repo, Jira project, default AI provider and model) live in
+  `ProjectSettings/ReproShot.json`, which you commit. Your own choices (AI provider and model, effort, ask before
+  sending) live in `UserSettings/ReproShot.json` and override the team default. Tokens, keys and webhook URLs come from
+  an environment variable or the OS keychain (Windows Credential Manager, macOS Keychain, Secret Service on Linux), never
+  from the project. A logged-in GitHub CLI (`gh`) replaces the GitHub token.
 
 ## Technical details
 
