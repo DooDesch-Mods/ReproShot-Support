@@ -1,10 +1,11 @@
 # ReproShot setup checks
 
 `Window > ReproShot Setup` lists every check below, grouped by severity, with its state in one sentence. Required
-checks break ReproShot when they fail, Recommended checks cost data or privacy, Info checks only report. Fix runs the
-change named in the section; Fix all runs every fix of failing Required and Recommended checks that are not ignored.
-Ignore stores `ignore.<id>` in `ProjectSettings/ReproShot.json`, so the choice holds for the whole team. ReproShot
-never installs packages or opens web pages by itself.
+checks break ReproShot when they fail, Recommended checks cost data or privacy, Info checks only report and show a
+neutral "i". A row that needs attention says what Fix does; Fix all runs every fix of failing Required and Recommended
+checks that are not ignored. Only rows that need attention have Ignore; it stores `ignore.<id>` in
+`ProjectSettings/ReproShot.json`, so the choice holds for the whole team. ReproShot never installs packages or opens web
+pages by itself.
 
 ## settings-asset
 
@@ -20,8 +21,8 @@ the setting cannot be read, the check shows as Info and the Console names the re
 
 ## render-pipeline
 
-Info. Names the active render pipeline: URP, HDRP, a custom one or Built-in. ReproShot is tested with URP; the others
-are expected to work but are not tested.
+Info. Names the active render pipeline: URP, HDRP, Built-in or a custom one. ReproShot is tested with URP, HDRP and
+Built-in in Unity 6; a custom pipeline is expected to work but is not tested.
 
 ## webgl-video
 

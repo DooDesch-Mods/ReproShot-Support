@@ -7,7 +7,7 @@ seconds as video, logs, system info, custom fields and the state of every visibl
 the screenshot in an Editor window and write a note per box. Each snapshot is a plain folder that people and AI agents
 read directly.
 
-Unity 6, URP. Needs the Input System package.
+Unity 6 with URP, HDRP or the Built-in pipeline. Needs the Input System package.
 
 ## Use
 
@@ -46,14 +46,17 @@ ReproShot.SetFormTexts(new ReproShotFormTexts { title = "Problem melden", send =
 
 ## Setup
 
-`Window > ReproShot Setup` opens on the first load and checks the project: settings asset, Input System handler,
-render pipeline, triggers, release builds, `.gitignore`, upload URL, memory, destinations, privacy. Each finding has a
-Fix, Ignore and Docs button. On a build server:
+`Window > ReproShot Setup` opens on the first load and checks the project: settings file, Input System, render
+pipeline, triggers, release builds, `.gitignore`, upload URL, video memory, destinations, redaction. A row that needs
+attention says what its Fix button does and can be ignored for the team; every row links its docs. On a build server:
 
 ```
 Unity -batchmode -projectPath . -executeMethod DooDesch.Repro.Editor.ReproShotCI.Validate
 Unity -batchmode -projectPath . -executeMethod DooDesch.Repro.Editor.ReproShotCI.Export -reproShotSink github
 ```
+
+The GitHub export reads the repo first. A public repo asks before the issue and its images go public; in batch mode
+add `-reproShotAllowPublic` to send to a public repo.
 
 ## Settings
 
@@ -65,7 +68,18 @@ Unity -batchmode -projectPath . -executeMethod DooDesch.Repro.Editor.ReproShotCI
 - Privacy: redaction of logs, notes and custom fields before anything is written, with editable patterns.
 - Player builds: in-game form with editable texts, categories, optional e-mail, upload to your own HTTPS endpoint
   after `ReproShot.SetUploadConsent(true)`. Testers' zips go in through Import in the window.
-- Destinations: Discord, GitHub, Slack, Jira, Linear, Trello and a generic webhook, each with a Test button. Secrets
+- Destinations: Discord, GitHub and a generic webhook, plus Slack, Jira, Linear and Trello as Beta, each with a Test button. Secrets
   come from environment variables or EditorPrefs, never from the project; team values such as the GitHub repo live in
   `ProjectSettings/ReproShot.json`. A button per configured destination appears in the window.
 - AI drafts: provider, key, model and effort, and whether each new box is drafted right away.
+
+## Technical details
+
+- Render pipelines: URP, HDRP and Built-in, tested in Unity 6. A custom pipeline is expected to work but is not tested.
+- While the video records, the main thread spends about 0.15 ms more per frame and less than 1 KB of garbage is
+  allocated per frame. Each video frame costs about 0.25 ms on the main thread; JPG encoding runs on a worker thread.
+  Measured in URP development builds on an RTX 3070 Laptop and a Ryzen 5 5600H, at 1920x1080 and with OpenXR at
+  1512x1680 per eye.
+- A capture takes one frame of about 100 ms for the screenshot, object state and files.
+- Profiler markers: `ReproShot.GrabFrame`, `ReproShot.FrameReadback`, `ReproShot.Capture`.
+- WebGL: capture works, the video does not.
