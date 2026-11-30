@@ -39,6 +39,9 @@ using DooDesch.Repro;
 
 ReproShot.AddField("Seed", () => world.Seed.ToString());
 ReproShot.Capture("door did not open");
+
+// Multilingual game: set the in-game form texts on each language change.
+ReproShot.SetFormTexts(new ReproShotFormTexts { title = "Problem melden", send = "Senden" });
 ```
 
 ## Setup
@@ -56,11 +59,12 @@ Unity -batchmode -projectPath . -executeMethod DooDesch.Repro.Editor.ReproShotCI
 
 `Project Settings > ReproShot`:
 
-- Capture: triggers, hold time, video length, fps and width, object count, state at every video frame, folder name,
-  retention (days, count), release builds.
+- Capture: on/off, release builds, auto-capture on exceptions. Triggers: bindings, VR hold time, haptics.
+- Replay buffer: length, fps, width, JPG quality. Object state: max objects, object state per video frame.
+- Log and storage: log lines, snapshot folder, retention (days, count).
 - Privacy: redaction of logs, notes and custom fields before anything is written, with editable patterns.
-- Player builds: in-game form, categories, optional e-mail, upload to your own HTTPS endpoint after
-  `ReproShot.SetUploadConsent(true)`, snapshot on exception. Testers' zips go in through Import in the window.
+- Player builds: in-game form with editable texts, categories, optional e-mail, upload to your own HTTPS endpoint
+  after `ReproShot.SetUploadConsent(true)`. Testers' zips go in through Import in the window.
 - Destinations: Discord, GitHub, Slack, Jira, Linear, Trello and a generic webhook, each with a Test button. Secrets
   come from environment variables or EditorPrefs, never from the project; team values such as the GitHub repo live in
   `ProjectSettings/ReproShot.json`. A button per configured destination appears in the window.

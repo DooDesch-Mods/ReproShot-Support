@@ -19,7 +19,7 @@ and the package uses [Semantic Versioning](https://semver.org/).
 - Setup wizard with a project check.
 - CI entry points for batch mode: project validation, and export of a snapshot to a destination.
 - Privacy redaction (e-mail, IPv4, bearer tokens, API keys, webhook URLs, home folder) with editable patterns, and snapshot retention by age and count.
-- In-game form for note, category and optional e-mail, and upload of snapshots from player builds to your own HTTPS endpoint, with consent.
+- In-game form for note, category and optional e-mail, with every text editable in the settings and settable at runtime through `ReproShot.SetFormTexts` for multilingual games, and upload of snapshots from player builds to your own HTTPS endpoint, with consent.
 - Zip import of snapshots received from players or testers.
 - Automatic snapshot on exceptions, with a cooldown and one capture per stack trace.
 - Destinations: Discord, GitHub, Slack, Jira, Linear, Trello and a generic webhook.

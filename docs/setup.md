@@ -48,7 +48,7 @@ buffer in memory. This is a choice, so there is no fix; ignore the check when it
 ## gitignore
 
 Recommended. Looks at the `.gitignore` files from the project root (the folder above `Assets`) up to the git root and
-fails when none ignores the snapshot folder (setting Folder name, default `ReproShots`). Snapshots hold screenshots,
+fails when none ignores the snapshot folder (setting Snapshot folder, default `ReproShots`). Snapshots hold screenshots,
 video frames and logs, which do not belong in the repository. Fix appends `# ReproShot snapshots` and
 `/<folderName>/` to the `.gitignore` closest to the project, with the path relative to that file when it sits higher
 up, and creates one at the project root when there is none. Outside a git repository the check passes. Negated and
@@ -72,7 +72,7 @@ by quality. Fix halves the video width, down to 480 pixels at least.
 Info. Names the configured destinations: Discord webhook, GitHub repo and token, and an AI provider. Webhook and token
 come from the environment variables `REPROSHOT_DISCORD_WEBHOOK` and `REPROSHOT_GITHUB_TOKEN` or from this user's
 EditorPrefs; the GitHub repo from EditorPrefs or the team setting `github.repo`. With none, snapshots stay local,
-which is fine. "Send a test" at the end of the wizard tests each configured destination.
+which is fine. "Test destinations" at the end of the wizard tests each configured destination.
 
 ## privacy
 
