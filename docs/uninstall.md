@@ -4,7 +4,7 @@ ReproShot changes no scene, no prefab and no build setting of yours, with one ex
 
 ## 1. Remove tokens and keys
 
-Do this while ReproShot is still installed, because then the settings page removes them for you. Skip it if you use ReproShot in another project: all projects of your user account share the tokens.
+Do this while ReproShot is still installed, because then the settings page removes them for you. If you use ReproShot in another project, keep the tokens and API keys, because all projects of your user account share them. The webhook addresses belong to this project only.
 
 1. Open `Edit > Project Settings > ReproShot`.
 2. Open every destination that says `set up` and the group `AI suggestions`, and empty every token, key and webhook field.
