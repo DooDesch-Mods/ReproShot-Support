@@ -10,10 +10,10 @@ and use the matching button, setting or trigger. Their terms and prices are set 
 
 | Service | Used for | You provide |
 |---|---|---|
-| Anthropic API | AI drafts | your own API key |
-| OpenAI API | AI drafts | your own API key |
-| Claude Code CLI | AI drafts | an installed CLI with its own login |
-| Codex CLI | AI drafts | an installed CLI with its own login |
+| Anthropic API | AI suggestions | your own API key |
+| OpenAI API | AI suggestions | your own API key |
+| Claude Code CLI | AI suggestions | an installed CLI with its own login |
+| Codex CLI | AI suggestions | an installed CLI with its own login |
 | Discord | posting a snapshot | a webhook URL |
 | GitHub | issue with images and report | a repository and a token |
 | Slack | posting a snapshot | a webhook URL |

@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Get help without a GitHub account
+    url: https://support.doodesch.de/reproshot-support
+    about: Ticket form and Discord server
+  - name: Documentation
+    url: https://github.com/DooDesch-Mods/ReproShot-Support#find-what-you-need
+    about: Tutorial, how-to guides and troubleshooting
