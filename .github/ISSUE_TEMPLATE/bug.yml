@@ -1,0 +1,53 @@
+name: Something does not work
+description: A problem with ReproShot
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Many problems have a quick fix in [troubleshooting](https://github.com/DooDesch-Mods/ReproShot-Support/blob/main/docs/troubleshooting.md).
+
+        **This page is public.** Do not paste tokens, webhook URLs or images of an unannounced game. For private questions use [support.doodesch.de](https://support.doodesch.de/reproshot-support).
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      placeholder: I pressed F8 in play mode. I expected a snapshot, but nothing was saved.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we see it ourselves?
+      placeholder: |
+        1. Open the Quick Start sample
+        2. Press Play
+        3. Press F8
+  - type: input
+    id: versions
+    attributes:
+      label: ReproShot version and Unity version
+      description: The ReproShot version is the last line of the Help menu in the ReproShot window.
+      placeholder: ReproShot 1.1.0, Unity 6000.3.2f1
+    validations:
+      required: true
+  - type: dropdown
+    id: pipeline
+    attributes:
+      label: Render pipeline
+      options:
+        - URP
+        - HDRP
+        - Built-in
+        - Custom
+        - I do not know
+  - type: input
+    id: system
+    attributes:
+      label: Operating system, and headset if you use one
+      placeholder: Windows 11, Quest 3 over Link
+  - type: textarea
+    id: log
+    attributes:
+      label: Console lines
+      description: The lines that start with [ReproShot], and any error next to them.
+      render: text
