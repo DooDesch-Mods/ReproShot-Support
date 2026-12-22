@@ -165,6 +165,8 @@ and the package uses [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- With the ReproShot window open, starting Play mode or any script reload left the window blank with an error in the
+  Console, and the new snapshot did not open. The window now comes back with the snapshot that was open.
 - With domain reload off (Fast Enter Play Mode), subscribers of `ReproShot.Saved` and the hook `PerfReport.SkipWhen` that
   a game set in one play session stayed in the next one, so a game that never unsubscribes was called twice, then three
   times. They are dropped when play mode ends; the ones Editor code set before play mode stay.
