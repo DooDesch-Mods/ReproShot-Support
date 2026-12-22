@@ -112,7 +112,7 @@ Namespace: `DooDesch.Repro`. Assembly: `DooDesch.ReproShot`. Assemblies that cal
 | `FormTexts` | `static ReproShotFormTexts FormTexts { get; }` | The texts set with `SetFormTexts`, or `null` for the texts of the settings asset |
 | `SetFormTexts` | `static void SetFormTexts(ReproShotFormTexts texts)` | Sets the texts of the in-game form. `null` uses the texts of the settings asset again. Empty fields show the English default |
 
-`AddField` keys and values are redacted before they are written, in the same way as notes and logs. Fields, form texts and the subscribers of `UploadConsentChanged`, `FormOpened` and `FormClosed` stay from the moment the game sets them, also in a `SubsystemRegistration` method or a static constructor. They are cleared when play mode ends in the Editor, so a play session with domain reload off starts without those of the last one. The consent starts from the answer remembered on this device.
+`AddField` keys and values are redacted before they are written, in the same way as notes and logs. Fields, form texts and the subscribers of `UploadConsentChanged`, `FormOpened` and `FormClosed` stay from the moment the game sets them, also in a `SubsystemRegistration` method or a static constructor. They are cleared when play mode ends in the Editor, so a play session with domain reload off starts without those of the last one. Subscribers of `Saved` and the hook `PerfReport.SkipWhen` that were set during play mode are dropped then too; those that Editor code set before play mode stay. The consent starts from the answer remembered on this device.
 
 ### Class `ReproShotRecorder` (MonoBehaviour)
 
@@ -138,8 +138,22 @@ Every field is a `string` unless the table says otherwise. An empty field shows 
 | `send` | `Send` |
 | `save` | `Save`. Replaces Send when the snapshot stays on the device |
 | `discard` | `Discard` |
+| `sending` | `Sending...`. Shown after Send until the upload has ended |
 | `sent` | `Sent`. Shown for 3 seconds after a successful upload, followed by a colon and the snapshot id |
 | `notSent` | `Not sent, kept on this device`. Shown for 3 seconds when the upload failed, or when there is no upload URL or no upload consent |
+
+### Class `ReproShotFormStyle` (serializable)
+
+The look of the in-game form, a field of the settings asset.
+
+| Field | Default | Meaning |
+|---|---|---|
+| `accent` | Blue | Send button, selected category, checkbox and focus ring |
+| `background`, `text` | Dark grey, near white | Panel and text. Fields and other buttons are mixed from the two |
+| `font` | None | A dynamic font. None: Unity's built-in font |
+| `scale` | `1` | 0.6 to 2. The form also grows with the screen height |
+| `cornerRadius` | `12` | 0 to 24 |
+| `showScreenshot` | `true` | Shows the picture that is about to be sent |
 
 ### Class `ReproShotSettings` (ScriptableObject)
 
@@ -152,6 +166,8 @@ The asset lives in a Resources folder. The resource name is `ReproShotSettings` 
 | `captureOnException` | `bool` | `false` |
 | `exceptionCooldownSeconds` | `float` | `30` |
 | `desktopBinding` | `string` | `<Keyboard>/f8` |
+| `gamepadBinding` | `string` | Empty |
+| `gamepadHoldSeconds` | `float` | `0.8` |
 | `vrLeftBinding` | `string` | `<XRController>{LeftHand}/{Primary2DAxisClick}` |
 | `vrRightBinding` | `string` | `<XRController>{RightHand}/{Primary2DAxisClick}` |
 | `vrHoldSeconds` | `float` | `1` |
@@ -175,6 +191,7 @@ The asset lives in a Resources folder. The resource name is `ReproShotSettings` 
 | `categories` | `string[]` | `Bug`, `Visual`, `Performance`, `Suggestion` |
 | `askEmail` | `bool` | `false` |
 | `formTexts` | `ReproShotFormTexts` | The defaults of the previous table |
+| `formStyle` | `ReproShotFormStyle` | The defaults of the class `ReproShotFormStyle` |
 | `uploadUrl` | `string` | Empty |
 | `uploadNeedsConsent` | `bool` | `true` |
 | `maxUploadMb` | `int` | `25` |
@@ -199,11 +216,13 @@ These types hold the data of `snapshot.json` and `marks.json`. Their fields have
 
 ## 3. Project Settings page
 
-Open it with `Edit > Project Settings > ReproShot`. It has two blocks. The block For the team (committed) comes first. The block Only for you (stays on this machine) comes second.
+Open it with `Edit > Project Settings > ReproShot`. It has one foldable group per topic: Destinations, AI suggestions, Feedback, Capture, Video replay, Privacy, Performance report, Player builds, Storage and Advanced. A closed group shows what is set in one line. Inside Destinations each service has its own fold. The page remembers which groups are open, and a search in the settings window opens all of them.
+
+Where a group holds both kinds of values, the heading For the team (committed) marks what everyone gets with the project, and Only for you (stays on this machine) marks your own values. All other groups are team values.
 
 The default of a field is its value when no one changed it. Fields named in code are the fields of `ReproShotSettings`.
 
-### Team block: Capture
+### Capture
 
 | Entry | Default | Meaning |
 |---|---|---|
@@ -212,17 +231,19 @@ The default of a field is its value when no one changed it. Fields named in code
 | Auto-capture on exceptions | Off | Saves a snapshot when an exception is logged. Each stack trace once per run |
 | Auto-capture cooldown (s) | 30 | Least time between two automatic snapshots. Active only with auto-capture on |
 
-### Team block: Triggers
+#### Triggers
 
 | Entry | Default | Meaning |
 |---|---|---|
 | Capture binding | `<Keyboard>/f8` | Any Input System control. Empty: off |
+| Gamepad binding (hold) | Empty | Captures when this gamepad button is held. Empty: off |
+| Gamepad hold time (s) | 0.8 | How long the gamepad button is held |
 | VR binding, left hand | `<XRController>{LeftHand}/{Primary2DAxisClick}` | Held together with the right hand. Empty: VR trigger off |
 | VR binding, right hand | `<XRController>{RightHand}/{Primary2DAxisClick}` | Held together with the left hand. Empty: VR trigger off |
 | VR hold time (s) | 1 | How long both VR bindings are held |
-| VR haptic confirmation | On | A short pulse on all controllers when the snapshot is saved |
+| VR haptic confirmation | On | On all controllers: a tick when the picture is taken, two pulses when the snapshot is saved, one long buzz when it failed |
 
-### Team block: Replay buffer, Object state, Log, Storage
+### Video replay and Advanced
 
 | Entry | Default | Meaning |
 |---|---|---|
@@ -235,7 +256,9 @@ The default of a field is its value when no one changed it. Fields named in code
 | Log lines kept | 500 | Warnings and errors keep their stack trace |
 | ReproShot's own lines in reports | off | "[ReproShot]" lines stay in log.txt but out of report.md, tickets and the perf report |
 
-The page shows a memory estimate under the replay buffer: the video RAM in MB, and the same size on disk per snapshot.
+Video replay holds the first four entries, Advanced the others. Video replay shows a memory estimate: the video RAM in MB, and the same size on disk per snapshot.
+
+### Storage
 
 | Entry | Default | Meaning |
 |---|---|---|
@@ -243,7 +266,7 @@ The page shows a memory estimate under the replay buffer: the video RAM in MB, a
 | Auto-delete after (days) | 0 | Older snapshots are deleted at start. 0: keep all |
 | Max snapshots kept | 0 | The oldest snapshots go first. 0: no limit |
 
-### Team block: Privacy and Player builds
+### Privacy and Player builds
 
 | Entry | Default | Meaning |
 |---|---|---|
@@ -253,7 +276,9 @@ The page shows a memory estimate under the replay buffer: the video RAM in MB, a
 | Categories | `Bug`, `Visual`, `Performance`, `Suggestion` | Stored in the snapshot as written. Empty: no category row |
 | Ask for an e-mail address | Off | The tester may leave it empty |
 | Form texts | English defaults | See `ReproShotFormTexts` |
-| Upload URL | Empty | HTTPS, or http on localhost. Each snapshot goes there as a zip by multipart POST with the parts `id`, `note`, `category`, `email` and the file `snapshot`. Empty parts are left out. Empty URL: snapshots stay on the device |
+| Form look | Dark, blue accent | Colours, font, size, corner radius and whether the form shows the screenshot. See `ReproShotFormStyle` |
+| Upload URL | Empty | HTTPS, or http on localhost. Each snapshot goes there as a zip by multipart POST with the parts `id`, `note`, `category`, `email`, `info` and the files `preview` (JPG) and `snapshot`. Empty parts are left out. Empty URL: snapshots stay on the device |
+| Receiver | Buttons | `Copy receiver...` copies the ready-made receiver for Discord and Trello to a folder. `Send a test report` posts a sample report to the upload URL |
 | Require player consent | On | Uploads start after `ReproShot.SetUploadConsent(true)` or after the player ticks `Allow upload` in the form |
 | Max upload size (MB) | 25 | A larger zip is packed again without the video frames and `clip.mp4` |
 
@@ -264,11 +289,16 @@ What the redaction covers:
 - A title, a description or a box note typed in the ReproShot window is written to `marks.json` and `report.md` as typed. The redaction cleans it before a destination sends it, before it goes into an AI request and when the MCP server returns it. Local files keep your text.
 - A pattern that is not a valid regular expression, or that needs more than 2 seconds for one text, replaces the whole text with `[redaction failed]` and logs an error.
 - With redaction on and no pattern set, only the home folder is hidden.
-- The e-mail typed in the in-game form is delivered as typed to the webhook zip, Jira, GitHub and Trello, and to the upload URL. Discord redacts it. Slack and Linear do not send it. The MCP server and the AI request never get it.
+- The e-mail typed in the in-game form is delivered as typed to the webhook zip, Jira, GitHub and Trello, and to the upload URL. Discord and Slack redact it. Linear does not send it. The MCP server and the AI request never get it.
 
-### Team block: Destinations
+### Destinations
 
-Destinations with Beta in the name of the settings section are Slack, Jira, Linear and Trello. Their window button also says Beta.
+Each service has a short text on how to connect it, buttons that open the pages where you get its token or key, its fields, and two checks:
+
+- `Test connection` sends one small request and names the cause when it fails.
+- `Send sample report` sends a made-up report with a picture, two boxes and a short video, so you see how a real one looks there. It creates a real message or ticket titled `ReproShot sample report (you can delete this)`, uses no AI and is not listed as sent.
+
+Destinations with Beta in their name are Slack, Jira, Linear and Trello. Their window button also says Beta.
 
 | Entry | Default | Meaning |
 |---|---|---|
@@ -279,33 +309,34 @@ Destinations with Beta in the name of the settings section are Slack, Jira, Line
 | Jira site | Empty | A bare host name, for example `studio.atlassian.net` |
 | Jira project key | Empty | The short key in issue names, for example `GAME` |
 | Jira issue type | `Bug` | Name of the issue type as in the Jira project |
-| Linear team id | Empty | The id of the Linear team |
-| Trello list id | Empty | The id of the Trello list. Open a card of the list, add `.json` to its URL and copy `idList` |
+| Linear team ID | Empty | `Choose Linear team...` lists the teams of your account once the API key is set |
+| Slack channel ID | Empty | The channel that gets the reports. In Slack, click the name of the channel; the ID is at the bottom of the window |
+| Trello list ID | Empty | `Choose Trello list...` lists the open lists of your boards once the API key and the token are set |
 
-Discord, Slack and the generic webhook have no team entries.
+Discord and the generic webhook have no team entries.
 
-### Team block: AI suggestions
+### AI suggestions, for the team
 
 | Entry | Default | Meaning |
 |---|---|---|
 | Default provider | Off | The provider everyone uses unless a person picks another. Values: Off, Anthropic API, OpenAI API, Claude Code, Codex CLI |
 | Default model | Empty | Empty uses the built-in model of the provider. Shown only when a provider is set |
 
-### Personal block: Secrets
+### Destinations, only for you: secrets
 
 | Entry | Default | Meaning |
 |---|---|---|
 | Secrets in the keychain | On | On: tokens, keys and webhook URLs go to the keychain of your operating system. Off: they stay in EditorPrefs as plain text |
 
-### Personal block: Destinations
+### Destinations, only for you: fields
 
-Each destination shows its secret fields and a Test button. A field shows no input when its environment variable is set. The table lists the labels of the fields (see section 4 for storage).
+A field shows no input when its environment variable is set. The table lists the labels of the fields (see section 4 for storage).
 
 | Destination | Fields |
 |---|---|
 | Discord | Discord webhook URL |
 | GitHub | GitHub token. Not shown when the GitHub CLI (`gh`) is logged in |
-| Slack (Beta) | Slack webhook URL |
+| Slack (Beta) | Slack bot token (text, images and video), or Slack webhook URL (text only). The bot token wins when both are set |
 | Jira (Beta) | Jira account e-mail, Jira API token, and a Confirm button for the site |
 | Linear (Beta) | Linear API key |
 | Trello (Beta) | Trello API key, Trello token |
@@ -318,7 +349,7 @@ Each destination shows its secret fields and a Test button. A field shows no inp
 
 The Jira API token is sent only to a site that you confirmed with the Confirm button.
 
-### Personal block: AI suggestions
+### AI suggestions, only for you
 
 | Entry | Default | Meaning |
 |---|---|---|
@@ -329,7 +360,7 @@ The Jira API token is sent only to a site that you confirmed with the Confirm bu
 | Effort | `low` | `low`, `medium` or `high` |
 | Automatic fill | Off | Fills an empty title and description of a snapshot with boxes or notes when you open another snapshot or a session header |
 
-### Personal block: Feedback
+### Feedback, only for you
 
 | Entry | Default | Meaning |
 |---|---|---|
@@ -341,7 +372,7 @@ The Jira API token is sent only to a site that you confirmed with the Confirm bu
 
 | Kind | Location | Commit it |
 |---|---|---|
-| Settings asset (the Capture, Triggers, Replay buffer, Object state, Log, Storage, Privacy and Player builds entries) | `Assets/ReproShot/Resources/ReproShotSettings.asset` | Yes |
+| Settings asset (the groups Capture, Video replay, Privacy, Performance report, Player builds, Storage and Advanced) | `Assets/ReproShot/Resources/ReproShotSettings.asset` | Yes |
 | Team values | `ProjectSettings/ReproShot.json` | Yes |
 | Personal values | `UserSettings/ReproShot.json` | No |
 | Secrets | Environment variable, else the operating system keychain, else EditorPrefs | No |
@@ -355,8 +386,9 @@ A value is read in this order: built-in default, team value, personal value. The
 | `github.repo` | GitHub repo |
 | `github.zip` | Attach full snapshot (zip). Empty or missing is on, `0` is off |
 | `jira.site`, `jira.project`, `jira.issueType` | Jira site, project key, issue type |
-| `linear.team` | Linear team id |
-| `trello.list` | Trello list id |
+| `linear.team` | Linear team ID |
+| `trello.list` | Trello list ID |
+| `slack.channel` | Slack channel ID |
 | `labels.marker`, `labels.markerOff` | Ticket marker label. `labels.markerOff` is `1` when the field was cleared |
 | `ticket.language` | Ticket language |
 | `ai.provider`, `ai.model.<provider>` | Default provider and model of the team. `<provider>` is `Anthropic`, `OpenAI`, `ClaudeCode` or `Codex` |
@@ -383,6 +415,7 @@ An environment variable wins over the keychain. The keychain entry is named `Rep
 |---|---|---|
 | Discord webhook URL | `REPROSHOT_DISCORD_WEBHOOK` | `ReproShot.DiscordWebhook` |
 | GitHub token | `REPROSHOT_GITHUB_TOKEN` | `ReproShot.GitHubToken` |
+| Slack bot token | `REPROSHOT_SLACK_TOKEN` | `ReproShot.SlackToken` |
 | Slack webhook URL | `REPROSHOT_SLACK_WEBHOOK` | `ReproShot.SlackWebhook` |
 | Jira API token | `REPROSHOT_JIRA_TOKEN` | `ReproShot.JiraToken` |
 | Linear API key | `REPROSHOT_LINEAR_KEY` | `ReproShot.LinearKey` |
@@ -682,13 +715,16 @@ its copy of the ring when it opens.
 
 | Destination | Content sent | File limit |
 |---|---|---|
-| Discord | Title, description, box notes, up to 8 images, `clip.mp4`, `report.md` | 25 MB per file |
+| Discord | Title, description, box notes, up to 8 images, `clip.mp4`, `report.md` | 20 MiB per file |
 | GitHub | Issue with images and report text. With the zip setting on: the snapshot zip as a release asset | 25 MB per image. Zip up to 1900 MiB |
-| Slack (Beta) | Text only, up to 3800 characters, and the local folder path | No files |
+| Slack (Beta), bot token | Title, description, box notes (up to 3800 characters), up to 8 images, `clip.mp4`, `report.md` | 100 MiB per file |
+| Slack (Beta), webhook | Text only, up to 3800 characters, and the local folder path | No files |
 | Jira (Beta) | Issue with report text. Attachments: images, `clip.mp4`, `report.md` | 10 MB per file |
 | Linear (Beta) | Issue with images | 25 MB per file |
 | Trello (Beta) | Card. Attachments: images, `clip.mp4`, `report.md` | 10 MB per file |
 | Webhook | The snapshot zip as multipart POST with `id`, `title`, `description`, `notes`, `snapshot` | 50 MB. Video frames are left out above it |
+
+A `clip.mp4` above the limit is encoded again with a lower bit rate before the send, so the ticket keeps its video. The clip in the snapshot folder stays as it is. A file that is still too large is left out, and the result names it. When Discord refuses a message as a whole, ReproShot sends it again without its largest file.
 
 A file over the limit is not sent and is named in a dialog after the send. A send tries up to 3 times on 429 and 5xx.
 

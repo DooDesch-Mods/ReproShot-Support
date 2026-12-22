@@ -47,35 +47,37 @@ The local files `marks.json` and `report.md` keep the text you typed; it is clea
 | You send to GitHub | Your repository | Text, report, images and, by default, a zip of the whole snapshot |
 | You send to Jira or Trello | Your project or board | Text, images, the video, `report.md` |
 | You send to Linear | Your team | Text, report and images |
-| You send to Slack | Your Slack channel | Text and the path of the folder on your computer |
+| You send to Slack | Your Slack channel | With a bot token: text, images, video and report. With a webhook: text and the path of the folder on your computer |
 | You send to a webhook | Your own address | A zip of the whole snapshot |
 | You use AI suggestions, AI labels or Automatic fill | Anthropic or OpenAI, with your own account | Images and text of the snapshot |
 | You upload a performance report | Your GitHub repository | The report with its chart and a zip |
 | An AI agent reads a snapshot over MCP | The agent on your computer, and its provider | What the agent asks for |
-| A player sends from a build | The `Upload URL` you set | A zip of the whole snapshot |
+| A player sends from a build | The `Upload URL` you set, for example the ready-made [receiver](receiver.md) | The note, the category, the e-mail address if given, one line about the build, a small screenshot and a zip of the whole snapshot |
+| Your receiver passes a report on | Your Discord channel or Trello board | The same data. The receiver itself stores nothing |
 
 Every service has its own privacy terms. What you send there is stored there, and you delete it there.
 
 A **public** GitHub repository makes the issue, the images and the zip visible to everyone. ReproShot asks before the first send to one.
 
-The tester's e-mail goes as typed to Jira, GitHub, Trello, the webhook and your upload address, so you can answer. Discord gets it redacted. Slack, Linear, the AI and MCP never get it.
+The tester's e-mail goes as typed to Jira, GitHub, Trello, the webhook and your upload address, so you can answer. Discord and Slack get it redacted when you send from the Editor. A report from a build that goes through the receiver shows it as typed, also in Discord. Linear, the AI and MCP never get it.
 
 ## Reports from testers and players
 
 Reports from a build are off until you set an `Upload URL`. With `Require player consent` on (the default), nothing is uploaded before the player agrees.
 Release builds do not capture at all until you turn on `Also in release builds`.
+If you host the receiver at Cloudflare or another provider, the reports pass through that provider too.
 
 You decide what is collected and where it goes, so you are the one who has to tell your testers. This text covers the defaults. Adapt it to your game and check it against the law that applies to you:
 
-> When you send a report, we receive a screenshot, the last 15 seconds of gameplay as video without sound, the game's log, the state of the objects on screen, and your operating system, processor, graphics card and memory. If you enter an e-mail address, we use it only to ask about this report. Reports are sent only when you agree. To have a report deleted, write to `<your address>`.
+> When you send a report, we receive a screenshot, the last 15 seconds of gameplay as video without sound, the game's log, the state of the objects on screen, and your operating system, processor, graphics card and memory. If you enter an e-mail address, we use it only to ask about this report. Reports are sent only when you agree. The report reaches us through `<your hosting provider>` and is stored in `<Discord or Trello>`. To have a report deleted, write to `<your address>`.
 
 ## Limit or delete data
 
 | Goal | How |
 |---|---|
-| No video | Set `Length (s)` under `Replay buffer` to 0 |
-| Fewer log lines | Lower `Log lines kept` |
-| Hide more text | Add a pattern under `Privacy` |
+| No video | Set `Length (s)` in the group `Video replay` to 0 |
+| Fewer log lines | Lower `Log lines kept` in the group `Advanced` |
+| Hide more text | Add a pattern in the group `Privacy` |
 | No zip on GitHub | Turn off `Attach full snapshot (zip)` |
 | Delete old snapshots by themselves | Set `Auto-delete after (days)` or `Max snapshots kept`. Both are off by default |
 | Delete one snapshot | Right-click it in the ReproShot window and select `Delete snapshot` |

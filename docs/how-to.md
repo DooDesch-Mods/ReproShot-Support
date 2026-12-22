@@ -44,11 +44,12 @@ These guides assume ReproShot is installed and you have saved at least one snaps
 
 ## How the Project Settings page is laid out
 
-The Project Settings page has two blocks.
+The Project Settings page has one foldable group per topic. Click a group to open it. A closed group shows in one line what is set.
 
-- The block `For the team (committed)` holds the values for everyone: repository, project key, team id, list id, snapshot zip and the team AI default. They are saved in `Assets/ReproShot/Resources/ReproShotSettings.asset` and `ProjectSettings/ReproShot.json`.
-- The block `Only for you (stays on this machine)` holds tokens, keys, webhook URLs, `Test` buttons, `Preview before sending` and your own AI choices. They are saved in `UserSettings/ReproShot.json` and in the OS keychain.
-- Both blocks have a section `Destinations` and a section `AI suggestions`. The guides name the block each time.
+- `Destinations` holds one fold per service. Each one tells how to connect it, has buttons that open the pages where you get a token or key, and ends with `Test connection` and `Send sample report`.
+- `For the team (committed)` above a field means that everyone gets the value with the project. These values are saved in `Assets/ReproShot/Resources/ReproShotSettings.asset` and `ProjectSettings/ReproShot.json`.
+- `Only for you (stays on this machine)` above a field means that the value stays with you: tokens, keys, webhook URLs, `Preview before sending` and your own AI choices. They are saved in `UserSettings/ReproShot.json` and in the OS keychain.
+- The search field of the settings window opens all groups, so it finds every field.
 
 ## What every destination does with your data
 
@@ -56,7 +57,7 @@ Read this once before you send the first ticket.
 
 - Every destination cleans its texts and its `.md`, `.txt` and `.json` attachments with the redaction patterns before sending. This includes text you typed in the ReproShot window.
 - Screenshots, video frames and `clip.mp4` are sent as captured. Redaction does not cover them.
-- The e-mail a tester typed in the in-game form is sent as typed to a webhook, Jira, GitHub and Trello. Discord redacts it.
+- The e-mail a tester typed in the in-game form is sent as typed to a webhook, Jira, GitHub and Trello. Discord and Slack redact it.
 - Tokens, keys and webhook URLs come from an environment variable, then the OS keychain, then EditorPrefs. GitHub reads the GitHub CLI login between the environment variable and the stored token. They are never written into the project.
 
 ## Send a snapshot to GitHub
@@ -69,7 +70,7 @@ Goal: one GitHub issue that holds the report, the images and a zip of the whole 
 
    You now see the Project Settings page.
 
-2. Scroll to the section `Destinations` in the block `For the team (committed)` and find the heading `GitHub`.
+2. Open the group `Destinations`, then `GitHub`.
 
    You now see the field `GitHub repo (owner/name)` and the toggle `Attach full snapshot (zip)`.
 
@@ -83,25 +84,25 @@ Option A: use the GitHub CLI.
 
 4. Run `gh auth login` in a terminal.
 
-   You now see that in the block `Only for you (stays on this machine)`, section `Destinations`, the row `GitHub token` shows the text `From your GitHub CLI login (gh auth token).` instead of an input field. ReproShot keeps the token in memory for at most one minute.
+   You now see that the row `GitHub token` shows the text `From your GitHub CLI login (gh auth token).` instead of an input field. ReproShot keeps the token in memory for at most one minute.
 
 Option B: use a token.
 
-5. On github.com, open `Settings > Developer settings > Personal access tokens > Fine-grained tokens` and select `Generate new token`.
+5. Select `Create GitHub token`.
 
-   You now see the token form.
+   You now see the token form on github.com. The name and the permissions are filled in.
 
-6. Give the token Issues and Contents write access to the repository.
+6. Under `Repository access`, select your repository. Check that Issues and Contents have write access, then generate the token.
 
-   You now see the permissions on the token form.
+   You now see the token.
 
-7. Paste the token into the field `GitHub token` in the block `Only for you (stays on this machine)`. You can set the environment variable `REPROSHOT_GITHUB_TOKEN` instead.
+7. Paste the token into the field `GitHub token`. You can set the environment variable `REPROSHOT_GITHUB_TOKEN` instead.
 
    You now see a text that names where the token is stored. The order in which ReproShot reads the sources is in [reference.md](reference.md).
 
-8. Select the button `Test` under the GitHub rows in the block `Only for you (stays on this machine)`.
+8. Select `Test connection`.
 
-   You now see a result line. It says the test succeeded, or it names the cause of the failure.
+   You now see a result line. It says the test succeeded, or it names the cause of the failure and what to do. `Send sample report` creates one issue with a made-up report, which you can delete.
 
 ### Part 2: Send one snapshot
 
@@ -135,7 +136,7 @@ Option B: use a token.
 
 The setting `Attach full snapshot (zip)` is on by default. The issue then links a zip of the whole snapshot.
 
-1. Open the Project Settings page and find the heading `GitHub` in the block `For the team (committed)`.
+1. Open the Project Settings page and open `Destinations`, then `GitHub`.
 
    You now see the toggle `Attach full snapshot (zip)`.
 
@@ -170,7 +171,7 @@ Goal: one ticket per snapshot in your tracker. The buttons and settings of these
 
 ### Part 1a: Set up Jira
 
-1. Open `Edit > Project Settings > ReproShot`, scroll to `Destinations` and find the heading `Jira`. The team block holds the first three fields. The block `Only for you (stays on this machine)` holds the other fields.
+1. Open `Edit > Project Settings > ReproShot`, open `Destinations`, then `Jira`.
 
    You now see the fields `Jira site`, `Jira project key`, `Jira issue type`, `Jira account e-mail` and `Jira API token`.
 
@@ -194,7 +195,7 @@ Goal: one ticket per snapshot in your tracker. The buttons and settings of these
 
    The value is saved in `UserSettings/ReproShot.json`.
 
-7. Open `id.atlassian.com`, select `Security`, select `Create and manage API tokens` and create a token.
+7. Select `Create Jira API token` and create a token.
 
    You now see the token on the Atlassian page.
 
@@ -202,73 +203,65 @@ Goal: one ticket per snapshot in your tracker. The buttons and settings of these
 
    You now see a text that names where the token is stored.
 
-9. Select `Test` under the Jira rows.
+9. Select `Test connection`.
 
    You now see a result line. ReproShot sends sign-in and project requests, not an issue.
 
-Jira takes labels only when the field Labels is on the create screen of the project. Otherwise ReproShot sends the create request again without labels and the Console shows a warning. Each attachment is limited to 10 MB.
+Jira takes labels only when the field Labels is on the create screen of the project. Otherwise ReproShot sends the create request again without labels and the Console shows a warning. Each attachment is limited to 10 MB. A larger `clip.mp4` is made smaller first.
 
 ### Part 1b: Set up Linear
 
-1. Open the Project Settings page and find the heading `Linear` in `Destinations`.
+1. Open the Project Settings page and open `Destinations`, then `Linear`.
 
-   You now see the fields `Linear team id` and `Linear API key`.
+   You now see the fields `Linear team ID` and `Linear API key`.
 
-2. Copy the team ID from the team settings in Linear.
-
-   You now have the team ID in the clipboard.
-
-3. Paste the team ID into `Linear team id`.
-
-   The value is saved in `ProjectSettings/ReproShot.json` for the team.
-
-4. In Linear, open `Settings > Security & access > Personal API keys` and create a key.
+2. Select `Create Linear API key` and create a personal API key.
 
    You now see the key in Linear.
 
-5. Paste the key into `Linear API key`. You can set `REPROSHOT_LINEAR_KEY` instead.
+3. Paste the key into `Linear API key`. You can set `REPROSHOT_LINEAR_KEY` instead.
 
    You now see a text that names where the key is stored.
 
-6. Select `Test` under the Linear rows.
+4. Select `Choose Linear team...` and pick your team.
 
-   You now see a result line. ReproShot sends one test request.
+   You now see its ID in `Linear team ID`. The value is saved in `ProjectSettings/ReproShot.json` for the team.
+
+5. Select `Test connection`.
+
+   You now see a result line with your name and the name of the team.
 
 Each Linear upload is limited to 25 MB. Linear gets the images and no `clip.mp4`.
 
 ### Part 1c: Set up Trello
 
-1. Open the Project Settings page and find the heading `Trello` in `Destinations`.
+1. Open the Project Settings page and open `Destinations`, then `Trello`.
 
-   You now see the fields `Trello list id`, `Trello API key` and `Trello token`.
+   You now see the fields `Trello list ID`, `Trello API key` and `Trello token`.
 
-2. Open a card of the target list in Trello and add `.json` to the end of the card URL.
-
-   You now see the card as JSON text in the browser.
-
-3. Copy the value of `idList` and paste it into `Trello list id`.
-
-   The value is saved in `ProjectSettings/ReproShot.json` for the team.
-
-4. Open `trello.com/power-ups/admin`, open your Power-Up and copy its API key.
+2. Select `Get Trello API key`, create a Power-Up with any name and copy its API key.
 
    You now have the API key in the clipboard.
 
-5. Paste the API key into `Trello API key`. You can set `REPROSHOT_TRELLO_KEY` instead.
+3. Paste the API key into `Trello API key`. You can set `REPROSHOT_TRELLO_KEY` instead.
 
-   You now see a text that names where the key is stored.
+   You now see a text that names where the key is stored, and the button `Get Trello token` appears.
 
-6. Select the token link next to the API key field and create a token.
+4. Select `Get Trello token` and allow the access.
 
    You now see the token on the Trello page.
 
-7. Paste the token into `Trello token`. You can set `REPROSHOT_TRELLO_TOKEN` instead.
+5. Paste the token into `Trello token`. You can set `REPROSHOT_TRELLO_TOKEN` instead.
 
    You now see a text that names where the token is stored.
 
-8. Select `Test` under the Trello rows.
+6. Select `Choose Trello list...` and pick the board and the list.
 
-   You now see a result line. ReproShot sends one test request.
+   You now see its ID in `Trello list ID`. The value is saved in `ProjectSettings/ReproShot.json` for the team.
+
+7. Select `Test connection`.
+
+   You now see a result line with the name of the list.
 
 Trello creates a card on the list. Each attachment is limited to 10 MB. Trello has no collapsible block, so the `Original notes` appear as a quote.
 
@@ -302,35 +295,53 @@ Do one of the three sections below.
 
 #### Discord
 
-1. In Discord, open `Server Settings > Integrations > Webhooks` and copy the webhook URL.
+1. In Discord, open the settings of the channel (gear icon), open `Integrations > Webhooks`, select `New Webhook` and copy its URL.
 
    You now have the URL in the clipboard.
 
-2. Open `Edit > Project Settings > ReproShot`, scroll to `Destinations` in the block `Only for you (stays on this machine)` and paste the URL into `Discord webhook URL`. You can set `REPROSHOT_DISCORD_WEBHOOK` instead.
+2. Open `Edit > Project Settings > ReproShot`, open `Destinations`, then `Discord`, and paste the URL into `Discord webhook URL`. You can set `REPROSHOT_DISCORD_WEBHOOK` instead.
 
    You now see a text that names where the URL is stored.
 
-3. Select `Test` under the Discord row.
+3. Select `Test connection`, then `Send sample report`.
 
-   You now see a result line. ReproShot sends one test request.
+   You now see a test message in the channel, and then a report with images and a video.
+
+![The settings page with the group Destinations open and the field for the Discord webhook URL](images/settings-discord.png)
 
 #### Slack (Beta)
 
-1. In Slack, open your Slack app, open `Incoming Webhooks`, select `Add New Webhook to Workspace` and copy the URL.
+With a bot token, Slack gets the images and the video. With only an incoming webhook it gets the text.
 
-   You now have the URL in the clipboard.
+1. Open the Project Settings page, open `Destinations`, then `Slack (Beta)`, and select `Create Slack app`.
 
-2. Open the Project Settings page and paste the URL into `Slack webhook URL` in `Destinations` in the block `Only for you (stays on this machine)`. You can set `REPROSHOT_SLACK_WEBHOOK` instead.
+   You now see Slack's page for a new app. The name and the two permissions ReproShot needs are filled in.
 
-   You now see a text that names where the URL is stored.
+2. Pick your workspace, create the app and select `Install to Workspace`. Your workspace may ask an admin to allow it.
 
-3. Select `Test` under the Slack row.
+   You now see the app's page.
 
-   You now see a result line. ReproShot sends one test request.
+3. Open `OAuth & Permissions` and copy the `Bot User OAuth Token`. It starts with `xoxb-`. Paste it into `Slack bot token`. You can set `REPROSHOT_SLACK_TOKEN` instead.
+
+   You now see a text that names where the token is stored.
+
+4. In Slack, open the channel and type `/invite @ReproShot`.
+
+   You now see that ReproShot joined the channel.
+
+5. Click the name of the channel and copy the channel ID at the bottom of the window. Paste it into `Slack channel ID`.
+
+   The value is saved in `ProjectSettings/ReproShot.json` for the team.
+
+6. Select `Test connection`, then `Send sample report`.
+
+   You now see a test message in the channel, and then a report with images and a video.
+
+Text only: open your Slack app, open `Incoming Webhooks`, select `Add New Webhook to Workspace` and paste the URL into `Slack webhook URL (text only)`. You can set `REPROSHOT_SLACK_WEBHOOK` instead.
 
 #### Webhook
 
-1. Open the Project Settings page and paste the URL of your endpoint into `Webhook URL` in `Destinations` in the block `Only for you (stays on this machine)`. You can set `REPROSHOT_WEBHOOK_URL` instead.
+1. Open the Project Settings page, open `Destinations`, then `Webhook`, and paste the URL of your endpoint into `Webhook URL`. You can set `REPROSHOT_WEBHOOK_URL` instead.
 
    You now see a text that names where the URL is stored.
 
@@ -338,7 +349,7 @@ Do one of the three sections below.
 
    You now see a text that names where the value is stored. ReproShot sends it as the Authorization header.
 
-3. Select `Test` under the Webhook rows.
+3. Select `Test connection`.
 
    Result: your endpoint receives one POST with the field `test` set to `1`.
 
@@ -358,8 +369,8 @@ Do one of the three sections below.
 
 What each destination receives:
 
-- Discord: the title, the description and the notes as the message text, cut at 1900 characters. It receives up to 8 images, `clip.mp4` and `report.md` as files. Each file is limited to 25 MB. The images are `annotated.png`, then `box-N.png` in box order, then the annotated video frames.
-- Slack: text only. It receives no images. A message is cut at 3800 characters.
+- Discord: the title, the description and the notes as the message text, cut at 1900 characters. It receives up to 8 images, `clip.mp4` and `report.md` as files. Each file is limited to 20 MiB; a larger `clip.mp4` is made smaller first. The images are `annotated.png`, then `box-N.png` in box order, then the annotated video frames.
+- Slack with a bot token: the same as Discord, with the text cut at 3800 characters and files up to 100 MiB. With only a webhook: the text and the local folder path, no images.
 - Webhook: one multipart POST. The fields are `id`, `title`, `description` and `notes`. Empty fields are left out. The file `snapshot` is the zip of the whole snapshot, limited to 50 MB. Above the limit, the zip goes without the video frames and `clip.mp4`.
 
 ## Send a whole play session
@@ -450,9 +461,9 @@ Goal: let an AI suggest a note per box, a title and a description. You decide on
 
 ### Part 1: Set the provider
 
-1. Open `Edit > Project Settings > ReproShot` and scroll to the section `AI suggestions` in the block `Only for you (stays on this machine)`.
+1. Open `Edit > Project Settings > ReproShot` and open the group `AI suggestions`.
 
-   You now see the dropdown `Provider`. The same section name in the block `For the team (committed)` holds the dropdown `Default provider` for everyone.
+   You now see the dropdown `Default provider` for the team and, under `Only for you`, the dropdown `Provider`.
 
 2. Pick one provider: `Anthropic API (your key)`, `OpenAI API (your key)`, `Claude Code (installed)` or `Codex CLI (installed)`.
 
@@ -508,7 +519,7 @@ A field is open for a suggestion when it is empty or holds keywords. In a box no
 
 Goal: the AI fills an empty title and description of a marked snapshot when you open the next snapshot. Text you typed is kept. This needs an AI provider (see the guide `Use AI suggestions`).
 
-1. Open `Edit > Project Settings > ReproShot` and scroll to the section `AI suggestions` in the block `Only for you (stays on this machine)`. Pick a provider first.
+1. Open `Edit > Project Settings > ReproShot` and open the group `AI suggestions`. Pick a provider first.
 
    You now see the toggle `Automatic fill` below the provider settings. It is off by default and appears only when a provider is set.
 
@@ -595,7 +606,7 @@ Rules for `AddField`:
 
 3. Press `F8`.
 
-   You now see the Console line `[ReproShot] saved <folder>` and the notification in the Game view.
+   You now see the Console line `[ReproShot] saved <folder>` and a card with the picture in the Game view.
 
 4. Open `Window > ReproShot > Open ReproShot` and select the new snapshot.
 
@@ -620,17 +631,17 @@ The check `state-fields` in the setup window reports whether a script under `Ass
 
 ## Let testers report from a development build
 
-Goal: a tester presses F8 in your build, types a note and sends the snapshot to your own endpoint. Then you import the snapshot in the Editor.
+Goal: a tester presses F8 in your build, types a note and selects Send. The report shows up in your Discord channel or on your Trello board, and you open the full snapshot in the Editor.
 
 ### Part 1: Turn on the form
 
-1. Open `Edit > Project Settings > ReproShot` and scroll to the section `Player builds` in the block `For the team (committed)`. If the page shows the button `Create settings file`, select it first.
+1. Open `Edit > Project Settings > ReproShot` and open the group `Player builds`. If the page shows the button `Create settings file`, select it first.
 
    You now see the toggle `In-game report form`. It is off by default.
 
 2. Select the toggle `In-game report form`.
 
-   You now see the fields `Categories`, `Ask for an e-mail address` and `Form texts` become editable.
+   You now see the fields `Categories`, `Ask for an e-mail address`, `Form texts` and `Form look` become editable.
 
 3. Optional: select `Ask for an e-mail address`.
 
@@ -639,6 +650,26 @@ Goal: a tester presses F8 in your build, types a note and sends the snapshot to 
 4. Optional: edit `Categories` and `Form texts`.
 
    Result: the form shows your words. An empty form text shows the English default.
+
+5. Optional: open `Form look` and set the accent colour, background, text colour, font, size and corners of your game's menus. `Show Screenshot` shows the picture that is about to be sent.
+
+   Result: the form looks like a part of your game.
+
+6. Optional, for testers with a gamepad: set `Gamepad binding (hold)` in the group `Capture`, for example the Select button.
+
+   Result: holding that button for 0.8 seconds takes a snapshot, like F8.
+
+The form works with mouse, keyboard and gamepad:
+
+| Action | Keyboard | Gamepad |
+|---|---|---|
+| Send | Ctrl+Enter (Cmd+Enter) | A on `Send` |
+| Discard | Esc | B |
+| Move between the controls | Mouse | D-pad or left stick |
+| Change the category | Mouse | Left and right, or LB and RB |
+| Use the marked control | Mouse | A |
+
+After text was typed, the first Esc or B only marks `Discard`, and the second one discards. On consoles and phones, A on a text field opens the system's on-screen keyboard. On a PC without a keyboard, the tester picks a category and sends without a note.
 
 The form shows after each F8 press and after each `ReproShot.Capture` call. It does not show after an automatic snapshot on an exception. It does not show while an XR headset is active.
 
@@ -671,23 +702,37 @@ public class PauseWhileReportForm : MonoBehaviour
 
 Result: the Console shows `[ReproShot] game input locked` when the form opens and `[ReproShot] game input restored` when it closes.
 
-### Part 2: Set the upload URL
+### Part 2: Send the reports to Discord or Trello
 
-1. Enter the URL of your endpoint in `Upload URL (HTTPS, or http on localhost)`. A localhost URL works only in the Editor and in desktop builds.
+A webhook or token inside a game can be read by anyone who has the game. So the game sends to a small receiver of yours, and the receiver posts to Discord or Trello. ReproShot brings a ready-made one.
+
+1. In the group `Player builds`, select `Copy receiver...` and pick a folder outside `Assets`.
+
+   You now see the folder `reproshot-receiver` with a `README.md`.
+
+2. Follow the README. It takes about ten minutes with a free Cloudflare account. The receiver also runs on your own server with Node.js.
+
+   You now have an address such as `https://reproshot-receiver.<your-name>.workers.dev`.
+
+3. Enter the address in `Upload URL (HTTPS, or http on localhost)`. A localhost URL works only in the Editor and in desktop builds.
 
    You now see `Require player consent` and `Max upload size (MB)` become editable. Without a URL, snapshots stay on the device.
 
-2. Leave `Require player consent` on. It is on by default.
+4. Select `Send a test report`.
+
+   You now see the test report in your channel or on your board. If it does not arrive, the box below the button says why.
+
+5. Leave `Require player consent` on. It is on by default.
 
    Result: nothing is uploaded before the game calls `ReproShot.SetUploadConsent(true)` or the player ticks `Allow upload` in the form.
 
-3. Set `Max upload size (MB)`. The default is 25.
+6. Set `Max upload size (MB)`. The default is 25. Discord takes 20 MB per file, and Trello's free plan 10 MB.
 
-   Result: a larger zip is sent without the video frames and `clip.mp4`.
+   Result: a larger zip is sent without the video frames and `clip.mp4`. The receiver does the same for the limit of its destination.
 
-Your endpoint receives a multipart POST with the fields `id`, `note`, `category`, `email` and the file `snapshot`. The file is a zip. ReproShot tries up to 3 times on HTTP 429, HTTP 5xx and network errors. A zip that failed stays on the device. ReproShot sends up to 5 such zips at the next start, once uploads are allowed. A leftover over `maxUploadMb` is never sent. A leftover the server rejects (4xx other than 401, 403, 404, 408, 409, 423, 425, 429) is logged, skipped and kept, and the next zips are sent.
+You can also write your own receiver. It gets a multipart POST with the fields `id`, `note`, `category`, `email` and `info` (game, version, platform, scene, frame rate, graphics card), the file `preview` (the screenshot as a JPG) and the file `snapshot`. The snapshot is a zip. ReproShot tries up to 3 times on HTTP 429, HTTP 5xx and network errors. A zip that failed stays on the device. ReproShot sends up to 5 such zips at the next start, once uploads are allowed. A leftover over `maxUploadMb` is never sent. A leftover the server rejects (4xx other than 401, 403, 404, 408, 409, 423, 425, 429) is logged, skipped and kept, and the next zips are sent.
 
-The URL is embedded in the build. Anyone with the build can post to it. Use an endpoint of your own, not a Discord or Slack webhook. See [setup.md](setup.md#upload-url).
+The URL is embedded in the build. Anyone with the build can post to it, but nobody can read your webhook or tokens from it. Do not enter a Discord or Slack webhook here. See [setup.md](setup.md#upload-url).
 
 ### Part 3: Ask the player for consent
 
@@ -723,7 +768,7 @@ ReproShot remembers the answer in PlayerPrefs on this device and loads it at the
 
 ### Part 4: Build and test
 
-1. Build the game as a development build. Release builds record only when `Also in release builds` is on. That toggle is in the section `Capture`.
+1. Build the game as a development build. Release builds record only when `Also in release builds` is on. That toggle is in the group `Capture`.
 
    You now see the finished build.
 
@@ -731,9 +776,11 @@ ReproShot remembers the answer in PlayerPrefs on this device and loads it at the
 
    You now see the form with your texts. The tester types a note and selects `Send`. Without upload URL or consent, the button reads `Save` and the form says the snapshot stays on the device.
 
-3. Check your endpoint.
+   After `Send`, a small line at the bottom of the screen shows `Sending...` and then `Sent` with the snapshot id.
 
-   You now see one POST with the zip.
+3. Check your channel or board.
+
+   You now see the report with the note, the screenshot and the zip.
 
 A snapshot that stays on the device is in the folder `ReproShots` inside `Application.persistentDataPath`.
 
@@ -743,7 +790,7 @@ A snapshot that stays on the device is in the folder `ReproShots` inside `Applic
 
    You now see a file dialog titled `Import snapshot`.
 
-2. Pick the zip from the tester. You can also pick the `snapshot.json` of a snapshot folder.
+2. Download the zip from the Discord message or the Trello card, and pick it. You can also pick the `snapshot.json` of a snapshot folder.
 
    You now see the snapshot in the left list. A zip with entries outside the snapshot folder stops the import, and a dialog says `Import failed`. A folder import copies the folder without `ai.json`.
 
@@ -777,6 +824,7 @@ Use this when your game has several languages.
                    send = "Senden",
                    save = "Speichern",
                    discard = "Verwerfen",
+                   sending = "Wird gesendet...",
                    sent = "Gesendet",
                    notSent = "Nicht gesendet, auf diesem Gerät gespeichert"
                });

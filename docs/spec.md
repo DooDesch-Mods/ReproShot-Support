@@ -15,7 +15,7 @@ Store as a studio-grade tool. Package: `com.doodesch.reproshot`, depends only on
 - Triggers, both Input System bindings, editable in the settings asset:
   - desktop: `F8`
   - VR: both thumbstick clicks held together for 1 s (`<XRController>{LeftHand}/{Primary2DAxisClick}` and right hand)
-- Feedback: a short haptic pulse on both controllers in VR, one log line `[ReproShot] saved <folder>` everywhere.
+- Feedback: in VR a tick on both controllers when the picture is taken, two pulses when it is saved and one long buzz when it failed; in the Editor a card in the Game view with the picture; one log line `[ReproShot] saved <folder>` everywhere.
 - Code API: `ReproShot.Capture(note)`, `ReproShot.AddField(key, () => value)`, `ReproShot.SetUploadConsent(bool)`,
   `ReproShot.SetFormTexts(texts)`.
 - Ring buffer: the screen at 10 fps, 960 px wide, JPG encoded on a worker thread, last 15 s kept (about 10 MB RAM).
@@ -109,9 +109,10 @@ Store as a studio-grade tool. Package: `com.doodesch.reproshot`, depends only on
 
 ## Player builds
 
-- Optional form after a capture (IMGUI, any render pipeline): note, category, optional e-mail, Send or Discard. Not
-  shown while an XR device is active. Send reads Save, and the form says the snapshot stays on the device, when there
-  is no upload URL or no upload consent. After Send, a notice shows for 3 seconds: "Sent" with the snapshot id when the
+- Optional form after a capture (IMGUI, any render pipeline): the screenshot, note, category, optional e-mail, Send or
+  Discard. Mouse, keyboard (Ctrl+Enter, Esc) and gamepad (D-pad or stick, A, B, LB and RB). `formStyle` in the settings
+  asset holds its colours, font, size and corner radius. Not shown while an XR device is active. Send reads Save, and the form says the snapshot stays on the device, when there
+  is no upload URL or no upload consent. After Send, a notice shows "Sending..." while the upload runs, then for 3 seconds: "Sent" with the snapshot id when the
   upload succeeded, "Not sent, kept on this device" when it failed or no upload is possible. It appears when the result
   arrives, also if the form is closed by then, and does not block the game. Both outcomes are logged.
 - While the form is open, input goes to the form. All enabled Input System actions (not ReproShot's own) are disabled on
@@ -123,10 +124,15 @@ Store as a studio-grade tool. Package: `com.doodesch.reproshot`, depends only on
   instead of the stored category values). A multilingual game calls `ReproShot.SetFormTexts(texts)` on each language
   change; null goes back to the asset texts.
 - Optional upload to the game's own HTTPS endpoint: the snapshot as one zip, multipart POST with the fields `id`,
-  `note`, `category`, `email` and the file `snapshot`. Over `maxUploadMb` the zip goes without the video frames and `clip.mp4`. Three
+  `note`, `category`, `email`, `info` and the files `preview` (the screenshot as a JPG, at most 1280 px wide) and
+  `snapshot`. A report left from an earlier run takes note, category and e-mail from its snapshot folder. Over `maxUploadMb` the zip goes without the video frames and `clip.mp4`. Three
   attempts with backoff on 429, 5xx and network errors; a zip that failed stays and goes at the next start.
   A leftover zip over `maxUploadMb` or rejected by the server (4xx other than 401, 403, 404, 408, 409, 423, 425, 429) is logged, skipped and kept,
   and newer leftovers still go.
+- `Relay~` is a ready-made receiver for that endpoint (Cloudflare Worker or Node.js server, no packages). It posts to
+  Discord, Trello or both and keeps their secrets out of the build. A zip over the destination's file limit goes without
+  the video, else without the file. It answers 2xx when at least one destination took the report, 429 or 5xx when the
+  game should try again. The settings page copies it to a folder and sends a test report to the upload URL.
 - With `uploadNeedsConsent` (default) nothing is sent before the game calls `ReproShot.SetUploadConsent(true)` or the
   player ticks "Allow upload" in the form (shown with an upload URL). Both set the same value; ReproShot keeps
   it in PlayerPrefs ("ReproShot.UploadConsent") with the lower-case host of the upload URL ("ReproShot.UploadConsentHost")
@@ -240,7 +246,7 @@ Store as a studio-grade tool. Package: `com.doodesch.reproshot`, depends only on
   no new send, ends waits, including the wait for a turn, and lets requests already in flight end. For a destination that uploads `clip.mp4` (Discord, Jira, Trello, webhook) the missing clips are written
   before the first send, one clip per Editor update under one progress bar; a snapshot whose clip cannot be written is
   not sent. A snapshot with an attachment that failed to upload is not marked Sent and counts as not sent. GitHub,
-  Linear and Slack get no clip and skip the encoding. The Console logs the send's wall time.
+  Linear and a Slack webhook get no clip and skip the encoding. The Console logs the send's wall time.
   For a tracker (GitHub, Jira, Linear, Trello) the switch "AI titles, labels and language" sits above the send button, off by
   default, with a line under it that names the state. Off: no AI runs on the send, each ticket goes out with its title
   and description as written and only the marker label. On: the AI picks labels and rewrites each ticket into the team
@@ -264,7 +270,7 @@ Store as a studio-grade tool. Package: `com.doodesch.reproshot`, depends only on
 - Toolbar: Import (a snapshot zip, or the snapshot.json of a folder), Folder, and a gear with Project Settings and the setup check. The list reads the
   folder on focus and selects each new snapshot when `ReproShot.Saved` fires, clearing a filter or search that hides
   it. Splitters resize the list and the side panel; the widths are kept per user in the window's view data.
-- In play mode in the Editor, each Game view and the open window show "capturing", "saved" or "failed" notifications.
+- In play mode in the Editor, each Game view shows a card with the picture that says "Captured", then "Saved" or "Not saved"; a failure stays until it is clicked. It lies on the Editor window, so no capture contains it.
 - Centre: the image as large as the window allows. Below it a timeline over the video frames; its right end is the
   capture. Ticks in box colours show frames that have boxes. Arrow keys step frames, Home and End jump.
 - Drag on the image draws a box on the frame shown; a box belongs to its frame. The selected box moves by dragging and
@@ -346,7 +352,7 @@ their button and settings section. The window checks again when it gets focus.
 With "Preview before sending" (default on, personal) a send button opens a preview window instead: the target
 (repo, project, team, list or host), the AI provider the ticket text goes to, title, description and box notes as they go out ("Show original" once the AI rewrote them), the ticket language and
 where it came from, label chips (the marker fixed, each AI label removable with ×, a removed one struck and added back
-by a click), every file with its size and the skipped ones (Webhook names the zip, Slack says it sends no images), and
+by a click), every file with its size and the skipped ones (Webhook names the zip, Slack says when it sends no images), and
 "N open suggestions are not included" with Accept. The send gate runs before the AI request, so a public GitHub repo
 asks first, and again at Send when more files go out than it named. The AI request runs in the background with a seconds counter and retries on 429 and 5xx (Anthropic and OpenAI; Claude Code and Codex run once); Send waits until it is done or failed, a failure shows
 its cause and ↻, and "Send without AI" sends the text as written with the marker label only. Editing the snapshot
@@ -358,7 +364,7 @@ A single send opens no browser tab. Its window shows the link under the save but
 - Images sent by every destination that takes files: `annotated.png`, then `box-N.png` in box order, then the annotated
   video frames; box N matches "Box N" in the notes and in `report.md`.
 - Discord: webhook; title, description, box notes, up to 8 images (the last ones are left out and logged), `clip.mp4` and
-  `report.md`, 25 MB per file.
+  `report.md`, 20 MiB per file; on HTTP 413 the message goes again without its largest file.
 - GitHub: token per user, repo in the team config; images to the branch `reproshot-media` under
   `<id>/<send time>/`, then an issue with the images and the report text. Before sending it reads the repo; for a public
   repo a dialog says the issue and images will be public and sends only on "Send" (batch mode: `-reproShotAllowPublic`). "Send" is remembered per repo (`owner/repo`, case-insensitive)
@@ -379,7 +385,9 @@ A single send opens no browser tab. Its window shows the link under the save but
   without log lines, GitHub only), after the report and before the "Original notes"; a cut only shortens the report.
   Report and block use one helper for the lines, the cut and the fence.
   The consent text names the zip for a public repo.
-- Slack (Beta): incoming webhook, text only.
+- Slack (Beta): with a bot token and a channel ID one message with text, up to 8 images, `clip.mp4` and `report.md`
+  (`files.getUploadURLExternal`, `files.completeUploadExternal`); with only an incoming webhook, text only.
+- `clip.mp4` above a sink's limit is encoded again from the frame images with a bit rate that fits (`Sink.FitClipAsync`).
 - Jira Cloud (Beta): issue with the report, attachments up to 10 MB. The site must be a bare host name, and the token
   goes only to a site this user confirmed in Project Settings (`jira.siteConfirmed` in `UserSettings/ReproShot.json`).
 - Linear (Beta): issue through GraphQL, uploads up to 25 MB.

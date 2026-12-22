@@ -7,13 +7,37 @@ and the package uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- The tool answers what you do. A capture closes a viewfinder over the Game view and shows a card with the picture, which
+  turns green once the snapshot is on disk; a failure stays there until you click it. In VR the controllers tick when
+  the picture is taken, pulse twice when it is saved and buzz once when it failed (before, they pulsed before anything
+  was written). A new box pops in with its card, AI suggestions uncover field by field, each created ticket gets its
+  check, number and labels as it lands, the Send button fills while it sends, and marking the last snapshot Done shows
+  "All clear". Nothing of it is in a capture, and nothing waits for it.
+- Project Settings > ReproShot has one foldable group per topic, with what is set in the header of a closed group. Each
+  destination says how to connect it and has buttons that open the page where its token or key comes from.
+- **Send sample report** per destination: a made-up report with a picture, two boxes and a short video, to see how a
+  real one looks there.
+- Slack gets the images, the video and report.md when a bot token and a channel ID are set. The incoming webhook
+  stays as a text-only option.
+- **Choose Trello list...** and **Choose Linear team...** read the names from the service, so nobody has to look up IDs.
+- A `clip.mp4` above the file limit of a destination is made smaller for the send instead of left out.
+- Reports from your finished game go straight to Discord or Trello. **Copy receiver...** in the Player builds settings
+  gives you a ready-made receiver that runs on a free Cloudflare account or your own server, and **Send a test report**
+  shows at once whether it works. Your webhook and tokens stay out of the game.
+- The in-game report form has a new look with the screenshot in it, and `Form look` fits its colours, font, size and
+  corners to your game. It works with a gamepad and has shortcuts: Ctrl+Enter sends, Esc discards. With typed text, the
+  first Esc or B only marks Discard, so nobody loses a note by accident.
+- `Gamepad binding (hold)` takes a snapshot when a gamepad button is held.
+- After Send, the game shows "Sending..." until the upload has ended.
+- An upload carries a small picture (`preview`) and a line about the build (`info`), so a receiver does not have to
+  unpack the zip. A report sent at a later start keeps its note, category and e-mail.
 - A start window opens once after the import and leads to the first ticket in three steps: play the sample (one click
   imports it, opens its scene and starts Play mode), mark what is wrong, send it. Steps tick themselves off. Discord is
   connected in the window: paste the webhook URL and ReproShot checks it without posting anything.
 - The ReproShot window has a **Help** button (getting started, documentation, shortcuts, setup check, support, what is
   new, version), a first-steps view while there are no snapshots, hints on the first snapshot, and **Set up where to
   send** in place of the send buttons while no destination is set up.
-- Project Settings > ReproShot > Only for you > Feedback: sounds (off, capture and end of a send, all), their volume, and
+- Project Settings > ReproShot > Feedback: sounds (off, capture and end of a send, all), their volume, and
   "Reduced motion", which shows every result at once. The sounds play beside the game, never through its audio.
 - A performance summary for people: click a play session in the ReproShot window, then **Performance**. It tells in a few
   sentences how the session ran (share of late frames, the longest freeze with its time, place and cause, where the
@@ -68,10 +92,16 @@ and the package uses [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Every error message names the cause and what to do about it. None sends you to the Console any more.
+- Discord files are limited to 20 MiB, Discord's own limit. A message Discord still refuses as too large goes out again
+  without its largest file.
 - All menu items are in one menu, `Window > ReproShot`: Open ReproShot, Getting Started, Performance, Read Performance
   Profile and Check Setup.
 - After a Play session with lags the ReproShot window shows a quiet note instead of opening the report window. **Always
   open it** in the note, or **After each session** in Project Settings, brings the window back.
+- The Send button has an icon of our own instead of one from the Lucide icon set, so the package holds no third-party
+  files. Third Party Notices.md now also says how keys are stored, what happens with your data and that AI helped to make
+  ReproShot; README.md lists the costs and terms of other services.
 - The summary timeline uses a log scale from a quarter of the budget up to the longest frame (2 s at most): a freeze
   of seconds no longer squeezes the budget band into a few pixels, and the axis labels no longer overlap.
 - Tickets, report.md and the perf report no longer show ReproShot's own "[ReproShot]" log lines; they are about the
@@ -135,6 +165,11 @@ and the package uses [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- With domain reload off (Fast Enter Play Mode), subscribers of `ReproShot.Saved` and the hook `PerfReport.SkipWhen` that
+  a game set in one play session stayed in the next one, so a game that never unsubscribes was called twice, then three
+  times. They are dropped when play mode ends; the ones Editor code set before play mode stay.
+- The package compiles without warnings on Unity 6.6: no obsolete API, no hidden members, and optional packages are looked
+  up by their assembly name instead of searching every loaded assembly.
 - A bulk send no longer freezes the Editor while it writes clips ("Writing clip 1 of N"). Each clip was encoded whole in
   one Editor update, so the Editor (and a running Play mode) hung for seconds per clip; now each update encodes frames
   for a few milliseconds (12 ms, 4 ms in Play mode) and the panel shows the clip's percent. A clip is written to
