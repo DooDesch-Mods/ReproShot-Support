@@ -663,6 +663,8 @@ Goal: a tester presses F8 in your build, types a note and selects Send. The repo
 
 ![The report form over the game: screenshot, note, category, e-mail address, Send and Discard](images/report-form.png)
 
+With an upload URL and `Require player consent` on, `Allow upload` starts unticked. The button then reads `Save`, and the report stays on the tester's device. After a tick it reads `Send`.
+
 The form works with mouse, keyboard and gamepad:
 
 | Action | Keyboard | Gamepad |
@@ -903,6 +905,9 @@ destination.
    snapshots white diamonds, places the colored band below.
 
    ![The summary of a play session: 3 freezes, the timeline of the frame time and where the time went](images/performance.png)
+
+   The first line names the target. Without a headset it is 60 fps, or less when your game or the monitor is slower. Does
+   your game aim for 120 or 144 fps? Set **Session report > Screen Target Fps** in the group `Performance report`.
 
 2. Point at the timeline.
 
