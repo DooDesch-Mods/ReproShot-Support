@@ -166,6 +166,10 @@ To turn the notes off, set `After each session (this PC)` in `Project Settings >
 
 ## Ask for help
 
+The menu `Help` in the ReproShot window has the setup check, this documentation and the support page.
+
+![The open Help menu in the toolbar of the ReproShot window](images/help-menu.png)
+
 Write to [support.doodesch.de/reproshot-support](https://support.doodesch.de/reproshot-support). You need no account. The page also links our Discord server, which is usually the fastest way.
 
 In the ReproShot window, `Help > Report a problem with ReproShot` opens a public GitHub report with your versions filled in.

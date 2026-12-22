@@ -395,6 +395,8 @@ Goal: send every marked snapshot of one play session with one confirmation. Set 
 
    You now see the count change when you change a filter. The dropdown `Status` is `All` by default.
 
+![The panel for several snapshots: filters, destination, the review list and the button Send 6 to Discord](images/send-several.png)
+
 ### Part 2: Fill and review
 
 1. Select `Fill with AI`. This needs an AI provider (see the guide `Use AI suggestions`).
@@ -659,6 +661,8 @@ Goal: a tester presses F8 in your build, types a note and selects Send. The repo
 
    Result: holding that button for 0.8 seconds takes a snapshot, like F8.
 
+![The report form over the game: screenshot, note, category, e-mail address, Send and Discard](images/report-form.png)
+
 The form works with mouse, keyboard and gamepad:
 
 | Action | Keyboard | Gamepad |
@@ -897,6 +901,8 @@ destination.
    You now see the summary: a few sentences on how the session ran and what changed against the session before, the
    key numbers with arrows, and a timeline of the frame time. Freezes are red triangles, hitches orange ticks, your
    snapshots white diamonds, places the colored band below.
+
+   ![The summary of a play session: 3 freezes, the timeline of the frame time and where the time went](images/performance.png)
 
 2. Point at the timeline.
 

@@ -6,7 +6,7 @@
 Press `F8` during a playtest. ReproShot saves a screenshot, the last 15 seconds as video, the log, system info and the state of the visible objects.
 Then draw a box around the problem, write one sentence and send it to Discord, GitHub, Jira, Linear, Trello, Slack or your own webhook.
 
-![The Quick Start scene with two marked problems: a floating barrel and a crate that sinks into the floor](docs/images/quick-start-boxes.png)
+![The ReproShot window: a snapshot of the Quick Start scene with a box around the floating barrel and a note](docs/images/window.png)
 
 A saved capture is called a **snapshot**. It is a plain folder on your disk that people and AI agents can read without ReproShot.
 There is no account and no server of ours. Nothing leaves your computer until you set up a destination.
