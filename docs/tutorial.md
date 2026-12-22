@@ -12,7 +12,7 @@ You need a Discord server on which you may manage webhooks. Your own empty test 
 
 1. Look at the first line of the start window. If it names a problem, select `Fix`. If it asks for a restart, select `Restart now`.
 2. Select `Open sample and play`.
-   Unity imports the Quick Start sample, opens its scene and starts play mode. The first start can take half a minute. Two things are wrong in this storeroom on purpose: the red barrel floats, and one orange crate sinks into the floor.
+   Unity imports the Quick Start sample, opens its scene and starts play mode. The first start can take half a minute, and the window says what Unity is doing. Two things are wrong in this storeroom on purpose: the red barrel floats, and one orange crate sinks into the floor.
 3. Wait a few seconds, so the video has something to show.
 4. Press `F8`.
    A card with the picture appears in the Game view and says **Saved**, and step 1 is ticked off.
@@ -46,7 +46,7 @@ Notes save by themselves. The timeline under the image goes back through the las
 
 Your channel now has the note, the marked screenshot, a close-up of the box, the video and `report.md`.
 
-The URL works like a password: anyone who has it can post in your channel. ReproShot keeps it in the keychain of your operating system, never in the project.
+The URL works like a password: anyone who has it can post in your channel. ReproShot keeps it in the keychain of your operating system, never in the project. It counts for this project only, so your next game asks for its own channel.
 
 ## From now on
 

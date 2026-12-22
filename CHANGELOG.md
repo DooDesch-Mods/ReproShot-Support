@@ -92,6 +92,8 @@ and the package uses [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- The Quick Start room looks like a real place: a modelled barrel, crates, shelf and plant under baked light. It draws in
+  URP, HDRP and Built-in; its materials worked only in URP before.
 - The performance report no longer takes the refresh rate of a fast monitor as the goal: on a 165 Hz monitor nearly every
   Editor frame counted as late. Without a headset the target is 60 fps, or less when the game or the monitor is slower;
   "Screen Target Fps" in the settings sets another one. Two sessions with different targets no longer compare their late
