@@ -105,7 +105,7 @@ Store as a studio-grade tool. Package: `com.doodesch.reproshot`, depends only on
   language) live in
   `ProjectSettings/ReproShot.json`, which a team commits. Personal values (AI provider, model per provider, effort,
   automatic suggestions, preview before sending, Jira e-mail) live in `UserSettings/ReproShot.json`. Read order: built-in default,
-  team value, personal value. Each project copies the old EditorPrefs values once into its personal file.
+  team value, personal value. Webhook addresses are stored per project, tokens and API keys per user.
 
 ## Player builds
 

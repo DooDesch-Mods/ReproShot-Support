@@ -451,6 +451,10 @@ A secret found in EditorPrefs moves into the keychain on the first read. With th
 EditorPrefs stores the secret as plain text, and any program of your user account can read it. The Project Settings page
 and the setup check [secret-storage](setup.md#secret-storage) show a warning in that case.
 
+Tokens and API keys belong to you, so all your projects use the same ones. A webhook address is different: it names the
+place a report goes to. Discord, Slack and custom webhook addresses are therefore stored per project, and a second game
+never posts into the channel of the first.
+
 GitHub uses `gh auth token` before a stored token. ReproShot keeps that token in memory for at most one minute and never
 logs or stores it. Secrets are never written into the project or into a build. The setup check
 [team-secrets](setup.md#team-secrets) fails when a value in `ProjectSettings/ReproShot.json` looks like a secret.
@@ -485,7 +489,8 @@ exists wins. The Project Settings page shows the team block and the personal blo
 The secret storage holds tokens, keys and webhook URLs. A secret must stay out of a committed file, so it has its own
 store.
 
-The two files replace the old EditorPrefs values. Each project copies the old values once into its personal file.
+Nothing of this comes from another project on the same computer: a new project starts with the built-in defaults and the
+team values. Only tokens and API keys are shared, see [Secrets](#secrets).
 
 ## How AI suggestions are designed
 

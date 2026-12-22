@@ -92,6 +92,21 @@ and the package uses [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- The performance report no longer takes the refresh rate of a fast monitor as the goal: on a 165 Hz monitor nearly every
+  Editor frame counted as late. Without a headset the target is 60 fps, or less when the game or the monitor is slower;
+  "Screen Target Fps" in the settings sets another one. Two sessions with different targets no longer compare their late
+  frames.
+- The performance report leaves out the start of Play mode in the Editor and ReproShot's own captures. A short session
+  without a lag no longer shows a note about one.
+- The performance report says when a part of the session was not measured because another window had the focus, and "100 %
+  of the frames were on time" only when none was late. `report.json` has no byte order mark, so `JSON.parse` reads it.
+  A single freeze no longer counts as a low-rate stretch as well.
+- Discord, Slack and custom webhook addresses are stored per project, so a second game does not post into the channel of
+  the first. A project that used ReproShot before keeps its address. Tokens and API keys stay shared.
+- A new project no longer takes the AI provider or the GitHub repo from settings that a version before 1.0 left on the
+  computer.
+- While the sample gets ready, the start window says what Unity is doing and for how long, and can start without waiting
+  for the last shaders.
 - Every error message names the cause and what to do about it. None sends you to the Console any more.
 - Discord files are limited to 20 MiB, Discord's own limit. A message Discord still refuses as too large goes out again
   without its largest file.
@@ -165,6 +180,9 @@ and the package uses [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- A freeze in a script was sometimes blamed on the render thread.
+- The opened play session or multi-selection, and the text in the search field, survive a script reload.
+- The Performance window could show the report of another project after switching projects.
 - With the ReproShot window open, starting Play mode or any script reload left the window blank with an error in the
   Console, and the new snapshot did not open. The window now comes back with the snapshot that was open.
 - With domain reload off (Fast Enter Play Mode), subscribers of `ReproShot.Saved` and the hook `PerfReport.SkipWhen` that

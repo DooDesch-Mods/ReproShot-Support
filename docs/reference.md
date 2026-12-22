@@ -405,18 +405,18 @@ The setup check `team-secrets` fails when a value in this file looks like a toke
 | `feedback.sounds`, `feedback.volume`, `feedback.reducedMotion` | Sounds (`Off`, `Important` or `All`), volume, Reduced motion |
 | `jira.email`, `jira.siteConfirmed` | Jira account e-mail, and the Jira site you confirmed |
 | `secrets.keychain` | Secrets in the keychain |
-| `migrated.editorprefs` | `1` after the old EditorPrefs values were copied once into this project |
+| `project.id` | Made-up name of this project, part of the names of its webhook addresses in the keychain |
 
 ### Secrets: environment variables and keychain names
 
-An environment variable wins over the keychain. The keychain entry is named `ReproShot:<name>` on Windows. On macOS and Linux the service is `ReproShot` and the account is the name. The names in the table are the keychain names.
+An environment variable wins over the keychain. The keychain entry is named `ReproShot:<name>` on Windows. On macOS and Linux the service is `ReproShot` and the account is the name. The names in the table are the keychain names. `<project>` is `project.id` in `UserSettings/ReproShot.json`: each project has its own webhook addresses, the other secrets serve all projects of your user account.
 
 | Secret | Environment variable | Keychain name |
 |---|---|---|
-| Discord webhook URL | `REPROSHOT_DISCORD_WEBHOOK` | `ReproShot.DiscordWebhook` |
+| Discord webhook URL | `REPROSHOT_DISCORD_WEBHOOK` | `ReproShot.DiscordWebhook.<project>` |
 | GitHub token | `REPROSHOT_GITHUB_TOKEN` | `ReproShot.GitHubToken` |
 | Slack bot token | `REPROSHOT_SLACK_TOKEN` | `ReproShot.SlackToken` |
-| Slack webhook URL | `REPROSHOT_SLACK_WEBHOOK` | `ReproShot.SlackWebhook` |
+| Slack webhook URL | `REPROSHOT_SLACK_WEBHOOK` | `ReproShot.SlackWebhook.<project>` |
 | Jira API token | `REPROSHOT_JIRA_TOKEN` | `ReproShot.JiraToken` |
 | Linear API key | `REPROSHOT_LINEAR_KEY` | `ReproShot.LinearKey` |
 | Trello API key | `REPROSHOT_TRELLO_KEY` | `ReproShot.TrelloKey` |
@@ -424,8 +424,8 @@ An environment variable wins over the keychain. The keychain entry is named `Rep
 
 | Secret | Environment variable | Keychain name |
 |---|---|---|
-| Webhook URL | `REPROSHOT_WEBHOOK_URL` | `ReproShot.WebhookUrl` |
-| Webhook Authorization header | `REPROSHOT_WEBHOOK_AUTH` | `ReproShot.WebhookAuth` |
+| Webhook URL | `REPROSHOT_WEBHOOK_URL` | `ReproShot.WebhookUrl.<project>` |
+| Webhook Authorization header | `REPROSHOT_WEBHOOK_AUTH` | `ReproShot.WebhookAuth.<project>` |
 | Anthropic API key | `ANTHROPIC_API_KEY` | `ReproShot.AnthropicKey` |
 | OpenAI API key | `OPENAI_API_KEY` | `ReproShot.OpenAIKey` |
 
@@ -649,12 +649,31 @@ returns a reason. At the end a worker writes `<ReproShot folder>/perf/<yyyyMMdd-
 
 | Event | Rule |
 |---|---|
-| Missed frame | Over `missedFactor` (1.5) times the budget, 1000 / refresh rate of the XR display (headset) or else the screen, read every second (`budget_source`: headset, monitor, fallback 60 Hz), or a frame the XR runtime counts as dropped |
+| Missed frame | Over `missedFactor` (1.5) times the budget, 1000 / target rate, or a frame the XR runtime counts as dropped |
 | Low-rate stretch | More than `lowRateShare` (10%) missed frames in a rolling 1 s window |
 | Hitch, freeze, hang | One frame of at least `hitchMs` (60), `freezeMs` (700), `hangMs` (5000) |
 
-Events closer than `mergeSeconds` (1) merge. Frames without focus (outside XR) or while paused are left out. The bound
-is main thread, render thread, GPU, mixed or "Editor, not the game" (EditorLoop over PlayerLoop). The cause is the
+The target rate is read every second. `budget_source` in `report.json` names where it comes from, the first that applies:
+
+| `budget_source` | Target rate |
+|---|---|
+| `headset` | The refresh rate of the running headset |
+| `setting` | `screenTargetFps` in the settings, when it is not 0 |
+| `game` | `Application.targetFrameRate`, when it is set below 60 and below the monitor's rate |
+| `monitor` | The monitor's refresh rate, when it is below 60 Hz |
+| `default` | 60 Hz. A faster monitor does not raise it: set `screenTargetFps` when your game aims for 120 or 144 fps |
+
+Events closer than `mergeSeconds` (1) merge. These frames are left out of all numbers and events:
+
+- Frames without focus (outside XR) or while paused.
+- The start of Play mode in the Editor, until half a second passed without a hitch (10 s at most). The section Limits of
+  `report.md` says how long it took and names its longest frame. A build has no such stretch, so nothing is left out there.
+- The three frames from a ReproShot capture on, and the three from the moment its snapshot is saved.
+
+The bound
+is main thread, render thread, GPU, mixed or "Editor, not the game" (EditorLoop over PlayerLoop). Scripts, physics and
+loading that fill two thirds of a frame make it "main thread", whatever the render thread reports, because its time
+includes the wait for the main thread. The cause is the
 marker with the largest rise over its session median, else a scene load in the second before, else GC, else the bound.
 A low-rate stretch longer than 10 s takes no scene load or GC as its cause.
 
