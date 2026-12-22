@@ -7,7 +7,7 @@ ReproShot changes no scene, no prefab and no build setting of yours, with one ex
 Do this while ReproShot is still installed, because then the settings page removes them for you. Skip it if you use ReproShot in another project: all projects of your user account share the tokens.
 
 1. Open `Edit > Project Settings > ReproShot`.
-2. In the block `Only for you (stays on this machine)`, empty every token, key and webhook field.
+2. Open every destination that says `set up` and the group `AI suggestions`, and empty every token, key and webhook field.
 3. Delete the token or webhook at the service too: in Discord under `Server Settings > Integrations > Webhooks`, in GitHub under `Settings > Developer settings`.
 
 ReproShot is already gone? Then delete the entries by hand:

@@ -73,7 +73,7 @@ Fix: none. The row only reports.
 
 Recommended. Fails when the active build target is WebGL and the video length is above 0. WebGL cannot read frames back from the GPU, so the video stays empty and uses memory.
 
-Fix: select Fix. It sets `Length (s)` in the Replay buffer section of the Project Settings page to 0. It creates the settings asset first when there is none.
+Fix: select Fix. It sets `Length (s)` in the group Video replay of the Project Settings page to 0. It creates the settings asset first when there is none.
 You now see the row turn green.
 
 ## xr-trigger
@@ -90,7 +90,7 @@ Fix: none. To set a trigger, follow these steps.
 
 1. Open `Edit > Project Settings > ReproShot`.
    You now see the Project Settings page.
-2. Under Triggers, enter a key in `Capture binding`, for example `<Keyboard>/f8`.
+2. Open the group Capture and enter a key in `Capture binding`, for example `<Keyboard>/f8`.
    You now see the row turn green after you select Check again.
 
 If your code starts every snapshot, select Ignore on this row.
@@ -122,9 +122,9 @@ Fix: select Fix. It appends `# Unity user settings` and `/UserSettings/` to the 
 
 ## upload-url
 
-Required. Checks the `Upload URL` field (section Player builds). The check fails when the URL is a Discord or Slack webhook, or when it does not start with `https://`. Plain `http` is allowed for `localhost`, `127.0.0.1` and `::1`.
+Required. Checks the `Upload URL` field (group Player builds). The check fails when the URL is a Discord or Slack webhook, or when it does not start with `https://`. Plain `http` is allowed for `localhost`, `127.0.0.1` and `::1`.
 
-Every build stores the URL. Anyone with the build can send data to it. A webhook in this field lets anyone write into your channel. Plain HTTP sends snapshots unencrypted.
+Every build stores the URL. Anyone with the build can send data to it. A webhook in this field lets anyone read it from the build and write into your channel. Plain HTTP sends snapshots unencrypted.
 
 Fix for a failing URL:
 
@@ -132,7 +132,7 @@ Fix for a failing URL:
    You now see a dialog that asks `Clear the upload URL?`.
 2. Select Clear. Builds then keep snapshots on the player's device.
    You now see the row turn green.
-3. Optional: enter the address of an endpoint of your own in the `Upload URL` field. The endpoint must accept a zip.
+3. Optional: enter the address of a receiver in the `Upload URL` field. `Copy receiver...` below the field gives you a ready-made one for Discord and Trello, see [how-to.md](how-to.md#let-testers-report-from-a-development-build).
    You now see the field with your address.
 
 A `localhost` URL passes in the Editor and in Windows, macOS and Linux standalone builds.
@@ -177,7 +177,7 @@ If the keychain is not available, the row has no Fix. On Linux, install `secret-
 
 Recommended. Fails when the active build target is Android (Quest and phones) and the estimated video buffer is above 40 MB. The estimate is the one on the Project Settings page: frames, times width, times height (16:9), times a JPG size per pixel that depends on the quality.
 
-Fix: select Fix. It halves `Frame width (px)` in the Replay buffer section, to a minimum of 480. The row has no Fix when the width is already 480 or less. Then lower `Length (s)` or `Frame rate (fps)` by hand.
+Fix: select Fix. It halves `Frame width (px)` in the group Video replay, to a minimum of 480. The row has no Fix when the width is already 480 or less. Then lower `Length (s)` or `Frame rate (fps)` by hand.
 
 ## export-target
 

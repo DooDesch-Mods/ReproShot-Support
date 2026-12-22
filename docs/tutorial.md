@@ -13,7 +13,7 @@ You need a Discord server on which you may manage webhooks. Your own empty test 
    Unity imports the Quick Start sample, opens its scene and starts play mode. Two things are wrong in this storeroom on purpose: the red barrel floats, and one orange crate sinks into the floor.
 3. Wait a few seconds, so the video has something to show.
 4. Press `F8`.
-   The Game view shows `ReproShot: saved`, and step 1 is ticked off.
+   A card with the picture appears in the Game view and says **Saved**, and step 1 is ticked off.
 5. Stop play mode.
 
 ![The Quick Start scene: a storeroom with a floating red barrel and a crate that sinks into the floor](images/quick-start-scene.png)

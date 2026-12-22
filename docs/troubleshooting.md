@@ -18,7 +18,7 @@ ReproShot window:
 
 Sending:
 [No send button](#there-is-no-send-button) ·
-[Test fails](#the-test-button-reports-an-error) ·
+[Connection test fails](#the-connection-test-reports-an-error) ·
 [Files are missing in the ticket](#files-are-missing-in-the-ticket) ·
 [Sent twice or not marked sent](#a-ticket-exists-but-the-snapshot-is-not-marked-sent)
 
@@ -40,8 +40,9 @@ Look for `[ReproShot] ready: desktop '<Keyboard>/f8'` in the Console after you p
 **The line is there:**
 
 - Click into the Game view, so it has the keyboard focus.
-- On a Mac or a laptop, `F8` may be a media key. Press `Fn+F8`, or pick another key under `Project Settings > ReproShot > Triggers > Capture binding`.
+- On a Mac or a laptop, `F8` may be a media key. Press `Fn+F8`, or pick another key under `Project Settings > ReproShot > Capture > Capture binding`.
 - Keep the Game view visible. When it is hidden behind another tab, the capture waits and the Console says `capture waits for a rendered frame`.
+- A card in the Game view that says **Not saved** names the reason. It stays until you click it.
 - `capture already running, press ignored` means the snapshot before is still being saved. Press again a moment later.
 
 **The line is missing:**
@@ -51,9 +52,9 @@ Look for `[ReproShot] ready: desktop '<Keyboard>/f8'` in the Console after you p
 
 ### The VR buttons do nothing
 
-- Hold **both** thumbstick clicks for 1 second. The controllers pulse when the snapshot is saved.
+- Hold **both** thumbstick clicks for 1 second. The controllers tick when the picture is taken and pulse twice when the snapshot is saved. One long buzz means it was not saved; the Console says why.
 - The project needs XR Plug-in Management, and the controllers must be tracked. The row `VR trigger` in the setup window shows both facts.
-- If your game uses the thumbstick clicks itself, set other buttons under `Project Settings > ReproShot > Triggers`.
+- If your game uses the thumbstick clicks itself, set other buttons under `Project Settings > ReproShot > Capture`.
 - The desktop key `F8` still works while a headset runs.
 
 PC VR (OpenXR) is tested. Quest standalone is not tested.
@@ -62,15 +63,15 @@ PC VR (OpenXR) is tested. Quest standalone is not tested.
 
 - The video holds the time before the key press. Right after Play there is not much to show yet.
 - `no rendered frame ..., video recording paused` means the Game view was not visible.
-- `Length (s)` under `Project Settings > ReproShot > Replay buffer` is 0. Set it to 15.
+- `Length (s)` under `Project Settings > ReproShot > Video replay` is 0. Set it to 15.
 - On WebGL there is no video, only the screenshot. WebGL cannot read the frames back from the graphics card.
 - `clip.mp4` is written when you save or send. Until then, the frames are in the folder `frames`.
 
 ### The game stutters or uses too much memory
 
 - One capture takes about a tenth of a second. A short hitch when you press the key is normal.
-- The video buffer uses memory all the time. The estimate is shown under `Replay buffer` in the settings. Lower `Frame width (px)`, `Length (s)` or `Frame rate (fps)`.
-- Turn `Object state per video frame` off. It is off by default and costs the most.
+- The video buffer uses memory all the time. The estimate is shown under `Video replay` in the settings. Lower `Frame width (px)`, `Length (s)` or `Frame rate (fps)`.
+- Turn `Object state per video frame` off in the group `Advanced`. It is off by default and costs the most.
 - To rule ReproShot out, clear `Capture enabled` and play again.
 
 If the game itself stutters, the [performance report](how-to.md#find-the-lags-of-a-play-session) names the likely cause.
@@ -103,27 +104,26 @@ If the game itself stutters, the [performance report](how-to.md#find-the-lags-of
 
 ReproShot shows one button per destination that is set up. Without any, the button reads `Set up where to send`. Select it to connect one. Discord needs only a webhook URL, see the [tutorial](tutorial.md#3-send-it-to-your-team).
 
-### The Test button reports an error
+### The connection test reports an error
 
-The line under the button names the answer of the service. The Console has the full text.
+Under `Project Settings > ReproShot > Destinations`, open the destination and select `Test connection`. The message below the button names the cause and what to do. These causes are easy to miss:
 
-| Answer | Meaning | Fix |
-|---|---|---|
-| `HTTP 401` | The token or key is wrong or has expired | Create a new one and paste it again |
-| `HTTP 403` | The token is valid but may not do this | GitHub: give the token write access to Issues **and** Contents for this repository |
-| `HTTP 404` | The target does not exist, or the token cannot see it | Discord and Slack: the webhook was deleted, create a new one. GitHub: check the spelling `owner/name` and that the token covers the repository |
-| `HTTP 429` | Too many requests in a short time | Wait. ReproShot also waits and tries again by itself |
-| `HTTP 5xx` | The service has a problem | Try again later |
-| No HTTP number | No connection | Check the internet connection, the VPN, the proxy and the firewall |
+- **Discord or Slack webhook not found:** someone deleted the webhook or the channel. Create a new webhook and paste its URL.
+- **GitHub refuses the token:** the token needs write access to Issues **and** Contents for this repository. A fine-grained token must also list the repository.
+- **GitHub does not find the repository:** check the spelling `owner/name`. GitHub gives the same answer when the token cannot see a private repository.
+- **No connection:** check the VPN, the proxy and the firewall. Some companies block Discord or Slack.
 
-The token you typed seems to be ignored? An environment variable such as `REPROSHOT_GITHUB_TOKEN` and the login of the GitHub CLI win over the field. The settings page says which one is in use.
+Is the test fine, but you want to see a full report? Select `Send sample report`. It sends a made-up one with a picture and a short video.
+
+The token you typed seems to be ignored? An environment variable such as `REPROSHOT_GITHUB_TOKEN` and the login of the GitHub CLI win over the field. The line under the field says which one is in use.
 
 Jira does not send at all? Confirm the site once with the button `Confirm <your site>` under Jira. ReproShot sends the token only to a site you confirmed.
 
 ### Files are missing in the ticket
 
-- Each service has a size limit per file. A file above it is left out and named in a dialog. The limits are in [reference.md](reference.md#limits-per-destination).
-- Large videos: lower `Frame width (px)` or `Length (s)` under `Replay buffer`.
+- Each service has a size limit per file. ReproShot makes a video that is too large smaller. Another file above the limit is left out and named in a dialog. The limits are in [reference.md](reference.md#limits-per-destination).
+- To keep the full quality of the video, lower `Frame width (px)` or `Length (s)` under `Video replay`.
+- Slack gets files only with a bot token. An incoming webhook takes text only. See [how-to.md](how-to.md#send-a-snapshot-to-discord-slack-or-a-webhook).
 - Discord takes 10 files per message: up to 8 images, the video and `report.md`.
 
 ### A ticket exists, but the snapshot is not marked sent
@@ -134,7 +134,7 @@ An attachment failed, so ReproShot does not count the send as complete. The Cons
 
 ### AI suggestions fail
 
-- Select `Test` in the section `AI suggestions` of the settings page. It checks your key without using tokens.
+- Select `Test` in the group `AI suggestions` of the settings page. It checks your key without using tokens.
 - `not found on PATH`: Claude Code or Codex CLI is not installed, or Unity was started before it was installed. Restart Unity **and** Unity Hub.
 - `HTTP 401`: the key is wrong. `HTTP 429` or a message about credit: the limit or the balance of your provider account is used up.
 - A box note stays empty and says `No clear problem seen here`: the AI saw no problem. Type two or three keywords and ask again.
@@ -149,6 +149,8 @@ An attachment failed, so ReproShot does not count the send as complete. The Cons
 ### Uploads from a build do not arrive
 
 - The player has to agree first. Call `ReproShot.SetUploadConsent(true)` after your own question, or let the player tick `Allow upload` in the form.
+- Select `Send a test report` in the group `Player builds` of the settings page. If it fails, the box below the button says why.
+- You use the ready-made receiver? Its page has a table with [each message and its fix](receiver.md#when-something-does-not-arrive).
 - `Upload URL` must start with `https://`. A Discord or Slack webhook does not belong there: everyone who has the build could read it.
 - The log of the build names the answer of your server, for example `upload of <id> failed (attempt 1/3): HTTP 500`.
 - A zip that did not arrive stays on the device and is sent again at the next start, unless the server rejected it.

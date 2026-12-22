@@ -199,12 +199,12 @@ methods `ReproShotCI.Export` and `ReproShotCI.ExportSession`. The table shows wh
 | Jira Cloud (Beta) | your site | An issue with the report text, attachments up to 10 MB each: images, `clip.mp4`, `report.md` |
 | Linear (Beta) | `api.linear.app` | An issue through GraphQL, image uploads up to 25 MB each, no clip |
 | Trello (Beta) | `api.trello.com` | A card on a list, attachments up to 10 MB each: images, `clip.mp4`, `report.md` |
-| Discord | `discord.com` | Title, description, notes, up to 8 images, `clip.mp4`, `report.md`, up to 25 MB each |
-| Slack (Beta) | `hooks.slack.com` | Text only: title, description, notes |
+| Discord | `discord.com` | Title, description, notes, up to 8 images, `clip.mp4`, `report.md`, up to 20 MiB each |
+| Slack (Beta) | `slack.com` with a bot token, `hooks.slack.com` with a webhook | Bot token: title, description, notes, up to 8 images, `clip.mp4`, `report.md`, up to 100 MiB each. Webhook: text only |
 | Webhook | the host of your URL | Fields id, title, description and notes, and the snapshot zip up to 50 MB |
 
 The images are `annotated.png`, then `box-N.png` in box order, then the annotated video frames. Every tracker ticket
-(GitHub, Jira, Linear, Trello) and the Slack message ends with a line "Local folder" and the path of the snapshot
+(GitHub, Jira, Linear, Trello) and a Slack message by webhook ends with a line "Local folder" and the path of the snapshot
 folder. ReproShot replaces your home folder in that path with `~`.
 
 The webhook zip contains the whole snapshot folder except `ai.json`. Above 50 MB, ReproShot packs it again without the
@@ -262,7 +262,11 @@ The AI provider receives data in these cases.
 For the request content, see "What an AI request contains" below.
 
 The upload URL receives each snapshot of a player build as one zip. The request is a multipart POST with the file
-`snapshot` and the fields `id`, `note`, `category` and `email`. ReproShot leaves out an empty field.
+`snapshot`, the file `preview` and the fields `id`, `note`, `category`, `email` and `info`. ReproShot leaves out an empty
+field.
+
+- `preview` is the screenshot as a JPG, at most 1280 pixels wide.
+- `info` is one line with the game and version, platform, scene, frame rate and graphics card.
 
 - `note` is the capture text after redaction.
 - `category` and `email` are sent as typed.
@@ -275,6 +279,11 @@ If the build uses another host later, or the answer was stored without a host, R
 Scheme, port and path do not count.
 Withdrawing the consent holds the queued zips. A zip that failed stays on disk and is sent at the next start. The URL is
 part of the build, so anyone with the build can post to it.
+
+ReproShot sends to an address of yours and not to Discord or Trello directly, because a webhook or token inside a build
+can be read by anyone who has the build. The ready-made receiver (`Relay~` in the package, `Copy receiver...` in the
+settings) keeps them on your side. It passes the note, the category, the e-mail address, the info line, the picture and
+the zip on to Discord or Trello and stores nothing itself.
 
 The MCP server runs on your computer and opens no port. It returns text and images to the MCP client that started it.
 What the client does with them is outside ReproShot. Only `fetch_issue_snapshot` contacts a server: it downloads a zip
@@ -426,9 +435,9 @@ destinations handle it in different ways.
 
 - The webhook zip, Jira, GitHub and Trello deliver it as typed. In a public GitHub repo, the issue text and the zip
   contain the address.
-- Discord applies the redaction patterns to it.
+- Discord and Slack apply the redaction patterns to it.
 - The AI request and the MCP server never receive it. This holds with redaction off too.
-- Slack and Linear receive no `report.md`, so they do not receive it.
+- Linear receives no `report.md`, so it does not receive it.
 - The upload URL receives it in the field `email`.
 
 Every other e-mail address in a text passes the redactor as usual.

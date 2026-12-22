@@ -30,7 +30,7 @@ All project checks are under `Window > ReproShot > Check Setup` and explained in
 
 1. Press Play in any scene and keep the Game view visible.
 2. Press `F8`. In VR, hold both thumbstick clicks for 1 second.
-   The Game view shows `ReproShot: saved`.
+   A card with the picture appears in the Game view and says **Saved**.
 3. Open `Window > ReproShot > Open ReproShot` and select the snapshot at the top of the list.
 4. Drag a rectangle over the problem and type a note.
 
@@ -44,7 +44,7 @@ Later, the `Help` button in the ReproShot window has the documentation, all shor
 | Send your first report to Discord | [tutorial.md](docs/tutorial.md) |
 | Fix a problem | [troubleshooting.md](docs/troubleshooting.md) |
 | Set up GitHub, Jira, Linear, Trello or Slack | [how-to.md](docs/how-to.md#send-a-snapshot-to-github) |
-| Get reports from testers without the Editor | [how-to.md](docs/how-to.md#let-testers-report-from-a-development-build) |
+| Get reports from testers who play your build | [how-to.md](docs/how-to.md#let-testers-report-from-a-development-build), with the ready-made [receiver](docs/receiver.md) for Discord and Trello |
 | Find out why the game stuttered | [how-to.md](docs/how-to.md#find-the-lags-of-a-play-session) |
 | Let the AI write titles and descriptions | [how-to.md](docs/how-to.md#use-ai-suggestions) |
 | Let Claude Code or Cursor read the snapshots | [how-to.md](docs/how-to.md#connect-an-ai-agent-over-mcp) |
@@ -60,6 +60,18 @@ Background for the curious: [explanation.md](docs/explanation.md) says why Repro
 - Text is redacted: e-mail addresses, tokens, passwords, API keys and your home folder are replaced before a report is sent.
 - Screenshots, video and `clip.mp4` are **not** redacted. They show what was on the screen.
 - What each destination receives is listed in [data-and-privacy.md](docs/data-and-privacy.md).
+
+## Costs and terms of other services
+
+ReproShot itself has no subscription and no account. These parts use a service of another company, under its terms and
+prices, and only after you set them up:
+
+- AI suggestions, titles and labels: Anthropic or OpenAI bills you for each request on your own API key. Claude Code and
+  Codex use your own login there.
+- Reports from player builds: the optional receiver runs on your own Cloudflare account or server.
+- Destinations: GitHub, Jira, Linear, Trello, Discord and Slack need your own account.
+
+How keys are stored and what each service is used for is in [Third Party Notices.md](Third%20Party%20Notices.md).
 
 ## For AI agents
 
