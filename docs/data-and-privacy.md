@@ -83,6 +83,6 @@ You decide what is collected and where it goes, so you are the one who has to te
 | Delete one snapshot | Right-click it in the ReproShot window and select `Delete snapshot` |
 | Keep snapshots out of git | Select Fix on the row `.gitignore` in the setup window |
 
-Tokens, keys and webhook URLs are kept in the keychain of your operating system, or in an environment variable. They are never written into the project or a build. How to delete them is in [uninstall.md](uninstall.md#1-remove-tokens-and-keys).
+Tokens, keys and webhook URLs are kept in the keychain of your operating system, or in an environment variable. They are never written into the project or a build. The only file with webhook URLs is the one you [export for your team](how-to.md#give-your-team-the-webhooks) yourself. How to delete them is in [uninstall.md](uninstall.md#1-remove-tokens-and-keys).
 
 The exact list of files, keys and limits is in [reference.md](reference.md#1-snapshot-folder).

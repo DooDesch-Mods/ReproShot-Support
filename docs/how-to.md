@@ -24,6 +24,11 @@ One guide per task. They assume that ReproShot is installed and that you saved a
 | Checks and sends without an open Editor | [Validate and export on a build server](#validate-and-export-on-a-build-server) |
 | Claude Code or Cursor reads the snapshots | [Connect an AI agent over MCP](#connect-an-ai-agent-over-mcp) |
 
+| Work as a team | |
+|---|---|
+| What to commit and what stays on your computer | [Share the setup through git](#share-the-setup-through-git) |
+| Everyone sends into the same channel | [Give your team the webhooks](#give-your-team-the-webhooks) |
+
 Every setting, file and command is listed in [reference.md](reference.md). Every row of `Check Setup` is explained in [setup.md](setup.md).
 
 ## The settings page
@@ -38,6 +43,35 @@ Two headings tell you who gets a value:
 Each token, key and webhook URL can also come from an environment variable, which then wins over the field. The names are in [reference.md](reference.md#secrets-environment-variables-and-keychain-names).
 
 What a report contains and what the redaction covers is in [data-and-privacy.md](data-and-privacy.md). The short version: texts are cleaned before a send, images and video go out as captured.
+
+## Share the setup through git
+
+Your git client lists new files after you set up ReproShot. This is what to do with them:
+
+| File | Commit it | What it is |
+|---|---|---|
+| `Assets/ReproShot/Resources/ReproShotSettings.asset`, with the `.meta` files of the asset and its two folders | Yes | How everyone captures and reports: key, video, privacy, performance report |
+| `ProjectSettings/ReproShot.json` | Yes | Where the team sends to: repository, Jira project, labels. It holds no secrets |
+| `UserSettings/ReproShot.json` | No | Your own choices on this computer |
+| `ReproShots/` | No | Your snapshots, often several MB each |
+
+The two files to commit appear only after you create or change a team setting.
+
+ReproShot does not write into your `.gitignore` by itself. When git would commit the last two rows, `Window > ReproShot > Check Setup` says so, and `Fix` adds the missing line.
+
+## Give your team the webhooks
+
+A webhook address stays out of the project, because everyone who has it can post into your channel. You send it to your team once, as a file:
+
+1. Open `Edit > Project Settings > ReproShot`, then `Destinations`.
+2. At `Webhooks as a file`, select `Export...` and choose a folder outside of the project. ReproShot refuses a folder in a Unity project or a git repository, so nobody commits the file by accident.
+3. Send the file to your team in a private way, such as a password manager or a direct message.
+
+Each colleague selects `Import...` in the same place, or `Import a webhook file from a colleague` in the start window. ReproShot shows which servers the file names, asks, and then stores the webhooks in the keychain of that computer, for this project. After that the file can be deleted.
+
+The file holds the Discord webhook, the Slack webhook and your own webhook with its authorization. It never holds a GitHub, Jira, Linear, Trello or Slack token or an AI key. Those belong to one person, and with a shared one all tickets would carry the same name.
+
+The lines have the names of the [environment variables](reference.md#secrets-environment-variables-and-keychain-names), so a build server that reads `.env` files can use the same file.
 
 ## Send a snapshot to GitHub
 
@@ -457,7 +491,7 @@ Without a headset the target is 60 fps, or less when your game or the monitor is
 
 ### Keep the recording off a slow disk
 
-In the Editor, Unity's profiler files grow by up to 2 GB a minute while you play. If your project is on a slow disk, the recording itself can make the game stutter. Open the group `Performance report`, then `Session report`, and enter a folder on a fast disk in `Profiler Folder`, such as `D:/Temp`. The folder must exist. At the end the files move into the report.
+In the Editor, Unity's profiler files grow by up to 2 GB a minute while you play. If your project is on a slow disk, the recording itself can make the game stutter. Open the group `Performance report` and enter a folder on a fast disk in `Profiler folder`, such as `D:/Temp`. The folder must exist. The setting is only for you, so everyone on the team can name their own. At the end the files move into the report.
 
 ### Name the places
 

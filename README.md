@@ -44,6 +44,7 @@ Later, the `Help` button in the ReproShot window has the documentation, all shor
 | Send your first report to Discord | [tutorial.md](docs/tutorial.md) |
 | Fix a problem | [troubleshooting.md](docs/troubleshooting.md) |
 | Set up GitHub, Jira, Linear, Trello or Slack | [how-to.md](docs/how-to.md#send-a-snapshot-to-github) |
+| Know what to commit, and share the webhooks with your team | [how-to.md](docs/how-to.md#share-the-setup-through-git) |
 | Get reports from testers who play your build | [how-to.md](docs/how-to.md#let-testers-report-from-a-development-build), with the ready-made [receiver](docs/receiver.md) for Discord and Trello |
 | Find out why the game stuttered | [how-to.md](docs/how-to.md#find-the-lags-of-a-play-session) |
 | Let the AI write titles and descriptions | [how-to.md](docs/how-to.md#use-ai-suggestions) |

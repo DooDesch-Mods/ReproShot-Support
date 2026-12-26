@@ -32,9 +32,12 @@ and the package uses [Semantic Versioning](https://semver.org/).
 - **Play the video** in the ReproShot window with the play button or Space.
 - `Mark Done` stands beside the save line. Ctrl+F searches the list, Ctrl+Y redoes, Del deletes the selected snapshots after
   a question. Drop a snapshot zip or folder on the window to import it.
-- `Session report > Profiler Folder` records the profiler files on a fast disk while you play, when your project is on a slow one.
+- `Performance report > Profiler folder` records the profiler files on a fast disk while you play, when your project is on a slow one.
 - `Gamepad binding (hold)` saves a snapshot when a gamepad button is held.
 - For your code: `PerfReport.SkipWhen` leaves test runs out of the performance reports.
+- **Hand your webhooks to the team as a file.** `Export...` and `Import...` in the group `Destinations`. The file never holds
+  personal tokens and cannot be saved into the project or a git repository.
+- `ProjectSettings/ReproShot.json` says at the top that it belongs in git, and the documentation lists what to commit.
 
 ### Changed
 
