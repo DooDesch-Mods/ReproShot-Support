@@ -1,29 +1,11 @@
 # How ReproShot works
 
-This page explains how ReproShot works and why. It contains no steps. For tasks, see [how-to.md](how-to.md). For the
-meaning of each setup check, see [setup.md](setup.md).
+What a capture records, what leaves your computer and when, how the redaction and the AI suggestions work, and what
+ReproShot costs in memory and frame time. For steps, see [how-to.md](how-to.md). The words used here are in the
+[glossary](reference.md#10-glossary).
 
-## Terms
-
-These words have one meaning each on this page.
-
-- snapshot: the saved folder of one capture.
-- box: a marked rectangle on an image.
-- note: the text of one box.
-- title and description: the two texts of a snapshot.
-- play session: all snapshots of one play mode run or one app start.
-- destination: GitHub, Jira, Linear, Trello, Discord, Slack or a webhook.
-- ticket: what a destination receives: an issue, a card or a message.
-
-These names are menu paths.
-
-- ReproShot window: `Window > ReproShot > Open ReproShot`.
-- setup window: `Window > ReproShot > Check Setup`.
-- Project Settings page: `Edit > Project Settings > ReproShot`.
-
-Two more words appear. A capture is one recording, started by F8, by the VR buttons or by `ReproShot.Capture`. The
-capture text is the text typed in the in-game form or passed to `ReproShot.Capture`. report.md shows it as "Note at
-capture".
+A capture is one recording, started by F8, by the VR buttons or by `ReproShot.Capture`. The capture text is the text typed
+in the in-game form or passed to `ReproShot.Capture`; `report.md` shows it as "Note at capture".
 
 ## What a capture records
 
@@ -42,10 +24,10 @@ keeps at most `maxSnapshots`. Both are 0 by default, which turns the deletion of
 
 ### During a capture: the order
 
-The list shows the order inside ReproShot. These are not steps for you.
+ReproShot does this in order:
 
 1. ReproShot waits for the end of the current rendered frame.
-2. It takes the screenshot at full resolution and encodes it as PNG.
+2. It takes the screenshot at full resolution.
 3. It calls each function that you registered with `ReproShot.AddField` and stores the returned text.
 4. It builds the object state and the screen grid (next section).
 5. It copies the replay buffer and the log buffer.
@@ -61,7 +43,7 @@ enables the same ones again on close. It does not stop time, so a multiplayer ga
 Manager cannot be switched off from outside; a game that uses it listens to `ReproShot.FormOpened` and
 `ReproShot.FormClosed`.
 
-After the redaction, a worker thread writes the files and the zip for the upload URL. ReproShot then raises
+Step 7 runs on a worker thread, which then writes the files and the zip for the upload URL. ReproShot then raises
 `ReproShot.Saved` on the main thread and logs `[ReproShot] saved <folder>`.
 
 `ReproShot.AddField(key, function)` stores the function. ReproShot calls it once per capture, at step 3, on the main
@@ -211,7 +193,8 @@ The webhook zip contains the whole snapshot folder except `ai.json`. Above 50 MB
 video frames. The text files in the zip pass the redactor first (see "What is redacted, and where").
 
 Each request to a destination is tried up to 3 times when the server answers 429 or 5xx. The wait is the server's
-Retry-After value, or 2 seconds and then 4 seconds, at most 10 seconds.
+Retry-After value, or 2 seconds and then 4 seconds, at most 10 seconds. After a 429, ReproShot waits as long as the server
+asks, up to 30 seconds. When the server asks for more, the request fails at once.
 
 A request of the GitHub bulk send treats a rate limit differently (429, or 403 with Retry-After,
 `x-ratelimit-remaining: 0` or a rate limit message). It waits for the time the server names, at most 60 seconds per wait,
@@ -290,7 +273,7 @@ What the client does with them is outside ReproShot. Only `fetch_issue_snapshot`
 from GitHub. It sends the GitHub token only to the API origin, never to the host that serves the file.
 
 The Test buttons contact the destination or the AI provider. A test of an API key lists the provider's models and uses
-no tokens. The setup window installs no package and opens no web page.
+no tokens. The setup window installs no package and opens a web page only when you select `Docs`.
 
 ### What an AI request contains
 
@@ -622,11 +605,8 @@ height times 4 bytes, for example about 2 MB at 960x540.
 ### During a capture
 
 One capture takes 85 ms inside the marker `ReproShot.Capture`. The longest frame around it is 87 ms. The marker covers
-the screenshot, the PNG encoding, your field functions and the object state. It does not cover the wait for the form,
-the redaction or the writing.
-
-The redaction runs on the main thread after the marker ends. Its duration grows with the number of objects and
-components, and it is not measured. The writing of the files and the zip runs on a worker thread.
+the screenshot, your field functions and the object state. The PNG encoding, the redaction, the files and the zip follow
+on a worker thread and do not stop the game.
 
 "Object state per video frame" costs about 2300 raycasts per video frame. At 10 fps this is about 23,000 raycasts per
 second.
@@ -661,7 +641,7 @@ count of your session: requests, the cost in USD and tokens. The providers repor
 
 A cancelled request reports nothing. The cost and the tokens are therefore lower bounds.
 
-The request size is bounded: at most 8 close-ups, 4 context images and 14000 characters of `report.md`. A web request
+The request size is bounded: at most 8 close-ups, 2 images of the whole screen and 14000 characters of `report.md`. A web request
 stops after 120 seconds, a command line request after 180 seconds and a ticket request after 60 seconds.
 
 ### Work in the Editor
@@ -669,7 +649,7 @@ stops after 120 seconds, a command line request after 180 seconds and a ticket r
 The list in the ReproShot window is virtualized. An index in `Library/ReproShot/list-index.json` stores what each row
 needs. ReproShot reads a folder again only when a file in it was added, removed or rewritten.
 
-A send to a destination runs on the main thread of the Editor. A progress bar shows the request, and the Editor does not
-respond until it ends. The export panel sends one snapshot per Editor update. The GitHub bulk send is the exception: up to
-4 sends overlap, each advanced from the Editor update while its request waits, so no request leaves the main thread and
-the Editor stays responsive. The AI requests of the preview and of the fill run in the background.
+A send runs in the background: each request goes on from Editor updates, one snapshot at a time, for GitHub up to 4. You
+can go on working meanwhile. A send of several snapshots also goes on when Play mode starts. A request on which no byte
+moves for a minute ends as failed. The AI requests of the preview and of the fill run in the background
+too.

@@ -86,15 +86,15 @@ If the game itself stutters, the [performance report](how-to.md#find-the-lags-of
 
 ### A snapshot is not in the list
 
-- Clear the search field and the filter above the list.
+- Clear the search field and set the filter above the list to `All`.
 - The window lists the folder `ReproShots` next to `Assets`. If you changed `Snapshot folder`, older snapshots stay in the old folder.
-- A snapshot from a build or from another computer has to be added: select `Import` and pick the zip, or the `snapshot.json` of the folder.
+- A snapshot from a build or from another computer has to be added: drop its zip or its folder on the window, or select `Import`.
 - `Auto-delete after (days)` or `Max snapshots kept` may have removed it. Both are off by default.
 
 ### A box names the wrong object, or none
 
 - Draw the box tighter around the object.
-- Hold `Alt` and click the object in the image. Its name is added to the box.
+- Click the object in the image. Its name is added to the box.
 - Type a part of the name into the field `Add object: type a name` on the card.
 - On an earlier video frame, boxes have no object names unless `Object state per video frame` was on while you played.
 
@@ -102,7 +102,7 @@ If the game itself stutters, the [performance report](how-to.md#find-the-lags-of
 
 ### There is no send button
 
-ReproShot shows one button per destination that is set up. Without any, the button reads `Set up where to send`. Select it to connect one. Discord needs only a webhook URL, see the [tutorial](tutorial.md#3-send-it-to-your-team).
+ReproShot shows one button per destination that is set up. Without any, the button reads `Set up a destination`. Select it to connect one. Discord needs only a webhook URL, see the [tutorial](tutorial.md#3-send-it-to-your-team).
 
 ### The connection test reports an error
 
@@ -121,14 +121,14 @@ Jira does not send at all? Confirm the site once with the button `Confirm <your 
 
 ### Files are missing in the ticket
 
-- Each service has a size limit per file. ReproShot makes a video that is too large smaller. Another file above the limit is left out and named in a dialog. The limits are in [reference.md](reference.md#limits-per-destination).
+- Each service has a size limit per file. ReproShot makes a video that is too large smaller. Another file above the limit is left out. The preview says so before you send. The limits are in [reference.md](reference.md#limits-per-destination).
 - To keep the full quality of the video, lower `Frame width (px)` or `Length (s)` under `Video replay`.
 - Slack gets files only with a bot token. An incoming webhook takes text only. See [how-to.md](how-to.md#send-a-snapshot-to-discord-slack-or-a-webhook).
 - Discord takes 10 files per message: up to 8 images, the video and `report.md`.
 
 ### A ticket exists, but the snapshot is not marked sent
 
-An attachment failed, so ReproShot does not count the send as complete. The Console names the file. If you send again, you get a second ticket. To keep the first one, right-click the snapshot and select `Mark Done`.
+A file failed to upload, so ReproShot does not count the send as complete. In the list of several snapshots it reads `Files missing`, and the send report names the file. If you send again, you get a second ticket. To keep the first one, select `Mark Done` below the notes.
 
 ## Other problems
 
@@ -161,8 +161,8 @@ A pattern under `Project Settings > ReproShot > Privacy` is not a valid regular 
 
 ### A message about lags appears after a play session
 
-ReproShot records frame times. After a play session of a minute or more that had freezes or hitches, the ReproShot window shows a note such as `3 lags in this session`. `×` hides it, `Show report` opens the summary.
-To turn the notes off, set `After each session (this PC)` in `Project Settings > ReproShot` to `Nothing`. The reports stay available under `Window > ReproShot > Performance`.
+ReproShot records frame times. After a play session of a minute or more that had lags or ran slow, the ReproShot window shows a note such as `3 lags in this session`. `×` hides it, `Show report` opens the summary.
+To turn the notes off, set `After each session` at the bottom of `Window > ReproShot > Performance` to `Nothing`. The reports stay available there.
 
 ## Ask for help
 

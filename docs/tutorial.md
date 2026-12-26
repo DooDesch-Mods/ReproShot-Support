@@ -2,7 +2,7 @@
 
 You play the sample scene, save a snapshot, mark a problem and send it to a Discord channel. Plan for about 10 minutes.
 
-The window `ReproShot: Getting started` leads you through the same three steps and ticks them off. It opens by itself after the import. To open it again, select `Window > ReproShot > Getting Started`.
+The window `ReproShot: Getting started` leads you through the same three steps and ticks them off. It opens by itself after the import. Closed it halfway? `Window > ReproShot > Getting Started` goes on at the same step.
 
 You need a Discord server on which you may manage webhooks. Your own empty test server is fine. No Discord? Do steps 1 and 2 here, then continue with [GitHub](how-to.md#send-a-snapshot-to-github) or [another destination](how-to.md#guides).
 
