@@ -6,7 +6,7 @@ body:
       value: |
         Many problems have a quick fix in [troubleshooting](https://github.com/DooDesch-Mods/ReproShot-Support/blob/main/docs/troubleshooting.md).
 
-        **This page is public.** Do not paste tokens, webhook URLs or images of an unannounced game. For private questions use [support.doodesch.de](https://support.doodesch.de/reproshot-support).
+        **This page is public.** Do not paste tokens, webhook URLs or images of an unannounced game. For private questions write to [support@doodesch.de](mailto:support@doodesch.de).
   - type: textarea
     id: what
     attributes:

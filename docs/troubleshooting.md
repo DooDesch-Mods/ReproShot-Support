@@ -166,13 +166,14 @@ To turn the notes off, set `After each session` at the bottom of `Window > Repro
 
 ## Ask for help
 
-The menu `Help` in the ReproShot window has the setup check, this documentation and the support page.
+The menu `Help` in the ReproShot window has the setup check, this documentation and every way to reach me.
 
 ![The open Help menu in the toolbar of the ReproShot window](images/help-menu.png)
 
-Write to [support.doodesch.de/reproshot-support](https://support.doodesch.de/reproshot-support). You need no account. The page also links our Discord server, which is usually the fastest way.
-
-In the ReproShot window, `Help > Report a problem with ReproShot` opens a public GitHub report with your versions filled in.
+1. **Mail:** [support@doodesch.de](mailto:support@doodesch.de). `Help > Email support@doodesch.de` opens a mail with your versions filled in. This is the best way, also for anything that should not be public.
+2. **Discord:** [Join the server](https://mods.doodesch.de) for quick questions.
+3. **GitHub:** `Help > Report a problem on GitHub (public)` opens a report with your versions filled in. Everyone can read it.
+4. **Support page:** [support.doodesch.de/reproshot-support](https://support.doodesch.de/reproshot-support), a form without an account. Everyone can read what you write there.
 
 These details save a round of questions:
 

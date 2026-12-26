@@ -1,6 +1,6 @@
 # ReproShot
 
-> 🛟 **Need help or found a bug?** Get support at [support.doodesch.de/reproshot-support](https://support.doodesch.de/reproshot-support).
+> 🛟 **Need help or found a bug?** Write to [support@doodesch.de](mailto:support@doodesch.de) or [ask on Discord](https://mods.doodesch.de).
 > Most problems have a quick answer in [troubleshooting.md](docs/troubleshooting.md).
 
 Press `F8` during a playtest. ReproShot saves a screenshot, the last 15 seconds as video, the log, system info and the state of the visible objects.
