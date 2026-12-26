@@ -28,7 +28,7 @@ Do this before step 3, or the project does not compile afterwards.
 ## 3. Remove the package
 
 1. Open `Window > Package Manager`, select `In Project`, select ReproShot and select Remove.
-   If ReproShot sits as a folder in `Packages/com.doodesch.reproshot`, close Unity and delete that folder instead.
+   If ReproShot sits as a folder in `Packages/de.doodesch.reproshot`, close Unity and delete that folder instead.
 2. Delete `Assets/Samples/ReproShot` if you imported the sample.
 
 The Input System package stays. Remove it only when nothing else in the project uses it.
