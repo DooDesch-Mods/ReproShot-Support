@@ -1,22 +1,17 @@
 # ReproShot reference
 
-This page lists facts: files, code, settings, commands, tools, input, limits and terms. It has no steps. For the checks of the setup window, see [setup.md](setup.md). For the full behavior of every feature, see [spec.md](spec.md).
+Every file, setting, command, key and limit, to look things up. Steps are in [how-to.md](how-to.md), the rows of `Check Setup` in [setup.md](setup.md), and how it works inside in [explanation.md](explanation.md).
 
-Contents, part 1:
-
-1. Snapshot folder
-2. C# API of `DooDesch.Repro`
-3. Project Settings page
-4. Where each value is stored
-5. Command line methods of `ReproShotCI`
-
-Contents, part 2:
-
-6. MCP tools
-7. Input in the ReproShot window
-8. Profiler markers and cost
-9. Supported platforms and limits
-10. Glossary
+- [1. Snapshot folder](#1-snapshot-folder)
+- [2. C# API of `DooDesch.Repro`](#2-c-api-of-doodeschrepro)
+- [3. Project Settings page](#3-project-settings-page)
+- [4. Where each value is stored](#4-where-each-value-is-stored)
+- [5. Command line methods of `ReproShotCI`](#5-command-line-methods-of-reproshotci)
+- [6. MCP tools](#6-mcp-tools)
+- [7. Input in the ReproShot window](#7-input-in-the-reproshot-window)
+- [8. Profiler markers and cost](#8-profiler-markers-and-cost)
+- [9. Supported platforms and limits](#9-supported-platforms-and-limits)
+- [10. Glossary](#10-glossary)
 
 ## 1. Snapshot folder
 
@@ -55,6 +50,7 @@ A snapshot is one folder. In the Editor it is `ReproShots/<yyyy-MM-dd_HH-mm-ss>_
 | `Library/ReproShot/reproshot-mcp.mjs` | Copy of the MCP server, written by the Editor |
 | `Library/ReproShot/mcp.json` | Snapshot folder name, redaction switch and patterns for the MCP server |
 | `Library/ReproShot/list-index.json` | Cache of what each row of the snapshot list needs |
+| `Library/ReproShot/send-history.json` | The reports of earlier sends of several snapshots |
 
 ### Keys of snapshot.json
 
@@ -133,14 +129,16 @@ Every field is a `string` unless the table says otherwise. An empty field shows 
 | `categoryLabels` (`string[]`) | Empty. Shown instead of the categories, in the same order. The snapshot stores the category as written in the settings |
 | `email` | `E-mail for questions, added to the ticket (optional)`. A translated label should say the same |
 | `sendNotice` | Empty. Shown when the snapshot will be uploaded. Empty shows a line that lists what is sent, with the video length |
-| `saveNotice` | `Saved on this device.`. Shown when there is no upload URL or no upload consent |
+| `saveNotice` | `Stays on this device.` Shown over `Save` when there is no upload URL or no upload consent |
+| `saved` | Empty. Shown for 3 seconds after `Save`. Empty shows your own `saveNotice`, or `Saved on this device` when you did not change that |
+| `saveFailed` | `The report could not be saved`. Shown for 7 seconds when the disk did not take the report |
 | `allowUpload` | `Allow upload`. Label of the form checkbox that gives or withdraws the upload consent. Shown only with an upload URL and `Require player consent` on |
 | `send` | `Send` |
 | `save` | `Save`. Replaces Send when the snapshot stays on the device |
 | `discard` | `Discard` |
 | `sending` | `Sending...`. Shown after Send until the upload has ended |
 | `sent` | `Sent`. Shown for 3 seconds after a successful upload, followed by a colon and the snapshot id |
-| `notSent` | `Not sent, kept on this device`. Shown for 3 seconds when the upload failed, or when there is no upload URL or no upload consent |
+| `notSent` | `Not sent, kept on this device`. Shown for 7 seconds when the upload failed |
 
 ### Class `ReproShotFormStyle` (serializable)
 
@@ -218,7 +216,7 @@ These types hold the data of `snapshot.json` and `marks.json`. Their fields have
 
 Open it with `Edit > Project Settings > ReproShot`. It has one foldable group per topic: Destinations, AI suggestions, Feedback, Capture, Video replay, Privacy, Performance report, Player builds, Storage and Advanced. A closed group shows what is set in one line. Inside Destinations each service has its own fold. The page remembers which groups are open, and a search in the settings window opens all of them.
 
-Where a group holds both kinds of values, the heading For the team (committed) marks what everyone gets with the project, and Only for you (stays on this machine) marks your own values. All other groups are team values.
+Where a group holds both kinds of values, the heading For the team (committed) marks what everyone gets with the project, and Only for you (stays on this computer) marks your own values. All other groups are team values.
 
 The default of a field is its value when no one changed it. Fields named in code are the fields of `ReproShotSettings`.
 
@@ -254,7 +252,7 @@ The default of a field is its value when no one changed it. Fields named in code
 | Max objects | 200 | All objects under the screen grid and all objects visible in the object-ID image are listed. Then interactive objects in view are added, at most this number. Then the nearest other objects are added until the list holds this number |
 | Object state per video frame | Off | Boxes on earlier video frames get object suggestions and Alt+click. Costs about 2300 raycasts per video frame |
 | Log lines kept | 500 | Warnings and errors keep their stack trace |
-| ReproShot's own lines in reports | off | "[ReproShot]" lines stay in log.txt but out of report.md, tickets and the perf report |
+| ReproShot lines in reports | off | "[ReproShot]" lines stay in log.txt but out of report.md, tickets and the perf report |
 
 Video replay holds the first four entries, Advanced the others. Video replay shows a memory estimate: the video RAM in MB, and the same size on disk per snapshot.
 
@@ -336,11 +334,11 @@ A field shows no input when its environment variable is set. The table lists the
 |---|---|
 | Discord | Discord webhook URL |
 | GitHub | GitHub token. Not shown when the GitHub CLI (`gh`) is logged in |
-| Slack (Beta) | Slack bot token (text, images and video), or Slack webhook URL (text only). The bot token wins when both are set |
+| Slack (Beta) | Slack bot token (text, images and video), or Slack webhook (text only). The bot token wins when both are set |
 | Jira (Beta) | Jira account e-mail, Jira API token, and a Confirm button for the site |
 | Linear (Beta) | Linear API key |
 | Trello (Beta) | Trello API key, Trello token |
-| Webhook | Webhook URL, Authorization header (optional) |
+| Webhook | Webhook URL, Authorization (optional) |
 
 | Entry | Default | Meaning |
 |---|---|---|
@@ -564,6 +562,7 @@ The keys of this section and of the next one do not act while a text field has f
 | Mouse wheel | Zooms toward the cursor, up to 800 percent |
 | Middle mouse button, drag | Moves the zoomed image |
 | Double-click on empty image, while zoomed | Resets the zoom to fit the image |
+| Space, or the play button | Plays or pauses the video |
 | Left arrow, Right arrow | Steps one video frame back or forward |
 | Home, End | Jumps to the first video frame, or to the capture |
 
@@ -572,8 +571,9 @@ The keys of this section and of the next one do not act while a text field has f
 | Input | Action |
 |---|---|
 | Delete, Backspace | Deletes the selected box. Not active while a text field has focus |
-| Esc | Deselects the box |
-| Ctrl+Z | Undoes the last box change |
+| Esc | During a drag: puts the box back. Else: deselects the box |
+| Ctrl+Z | Undoes the last change to the boxes or texts |
+| Ctrl+Y, Ctrl+Shift+Z | Redoes it |
 | Ctrl+S | Saves now and writes `clip.mp4` when it is missing |
 | Enter in the Add object field | Adds the first matching object to the box |
 
@@ -585,6 +585,9 @@ The window also saves 700 ms after each change, without a key press.
 |---|---|
 | Click | Opens the snapshot |
 | Shift+click, Ctrl+click | Selects several rows |
+| Delete, while the list has the focus | Deletes the selected snapshots, after a question |
+| Ctrl+F | Puts the cursor into the search field |
+| Drop a zip or a snapshot folder on the window | Imports it |
 | Right-click on a row | Menu: Mark Open, Mark Done, Delete snapshot. For a single row also Open link and Show in folder |
 | Click on a play session header | Opens the export panel for that session |
 
@@ -614,9 +617,9 @@ These keys act only while a box note has focus, unlike the keys above.
 |---|---|
 | `ReproShot.GrabFrame` | Copy of the screen into the video buffer, once per video frame |
 | `ReproShot.FrameReadback` | Reading the copy back from the GPU |
-| `ReproShot.Capture` | One capture on the main thread: screenshot, PNG encoding, custom field functions and the object state |
+| `ReproShot.Capture` | One capture on the main thread: screenshot, custom field functions and the object state |
 
-`ReproShot.Capture` ends before the in-game form and before the redaction. The redaction runs after the marker, and the figure below does not include it. JPG encoding runs on a worker thread.
+`ReproShot.Capture` ends before the in-game form. The redaction and the PNG and JPG encoding run on worker threads and are not in the marker.
 
 ### Measured cost
 
@@ -650,7 +653,7 @@ returns a reason. At the end a worker writes `<ReproShot folder>/perf/<yyyyMMdd-
 | Event | Rule |
 |---|---|
 | Missed frame | Over `missedFactor` (1.5) times the budget, 1000 / target rate, or a frame the XR runtime counts as dropped |
-| Low-rate stretch | More than `lowRateShare` (10%) missed frames in a rolling 1 s window |
+| Low-rate stretch | More than `lowRateShare` (10%) missed frames in a rolling 1 s window, and more of them than a full second at the target rate may have |
 | Hitch, freeze, hang | One frame of at least `hitchMs` (60), `freezeMs` (700), `hangMs` (5000) |
 
 The target rate is read every second. `budget_source` in `report.json` names where it comes from, the first that applies:
@@ -666,22 +669,24 @@ The target rate is read every second. `budget_source` in `report.json` names whe
 Events closer than `mergeSeconds` (1) merge. These frames are left out of all numbers and events:
 
 - Frames without focus (outside XR) or while paused.
-- The start of Play mode in the Editor, until half a second passed without a hitch (10 s at most). The section Limits of
+- The start of Play mode in the Editor, until one second passed without a hitch (10 s at most). The section Limits of
   `report.md` says how long it took and names its longest frame. A build has no such stretch, so nothing is left out there.
 - The three frames from a ReproShot capture on, and the three from the moment its snapshot is saved.
+- The three frames after the profiler capture starts a new file.
 
-The bound
-is main thread, render thread, GPU, mixed or "Editor, not the game" (EditorLoop over PlayerLoop). Scripts, physics and
+The bound is main thread, render thread, GPU, mixed or "Editor, not the game". That last one is a lag of Play mode in the Editor in
+which the game took less than about a third of the time: a build would not have it. Scripts, physics and
 loading that fill two thirds of a frame make it "main thread", whatever the render thread reports, because its time
 includes the wait for the main thread. The cause is the
-marker with the largest rise over its session median, else a scene load in the second before, else GC, else the bound.
-A low-rate stretch longer than 10 s takes no scene load or GC as its cause.
+marker with the largest rise over its session median, else a scene load in the second before, else the bound. Garbage
+collection is one of the markers (`GC.Collect`): it is named only when its time explains the lag. A slow stretch
+(`low-rate stretch` in `report.json`) longer than 10 s takes no scene load as its cause.
 
 `report.json` names its play session in `session` (the `SnapshotData.session` of the snapshots taken in it). The
 summary view (**Performance** on a play session in the window, or Window > ReproShot > Performance) finds a session's
 report by that id, else by the time of its first snapshot; it compares with the newest earlier report of the same
 first scene, else the newest earlier one. Its grade: Smooth under 5% missed frames and no freeze or hang, Rough over
-20% missed frames or a hang, else Some lags.
+20% missed frames or a hang, else Some lags. Without a single counted frame it is Not measured, with no numbers, timeline or causes.
 
 `PerfReport.SkipWhen` (`Func<string>`): return a reason to skip the session, or null to record. It is read when
 recording starts and at the end.
@@ -689,8 +694,14 @@ recording starts and at the end.
 **Profiler capture** (`profilerCapture`, on): the recorder writes Unity's own profiler to disk while the session runs
 (`Profiler.logFile`, `enableBinaryLog`; no Profiler window needed), in files of `profilerChunkSeconds` (10). It keeps
 the `profilerKeepChunks` (6) files with the most time over budget and deletes the others at once. Starting a new file
-costs about 8 ms, so that frame is left out of the statistics. Release builds have no capture. After Play the Editor
-reads the kept files and writes the section "Profiler: where the time went" into report.md: for each event the items
+takes about 10 ms, on a slow disk up to seconds. That frame and the two after it are left out, because with a headset
+Unity reports a long frame one or two frames late. Release builds have no capture.
+
+`profilerFolder` (**Profiler Folder**, empty) names a folder on a fast disk for these files, in the Editor only. They grow
+there in `ReproShot-capture` while the session runs, and the kept ones move into the report at the end. Empty, or a folder
+that this computer does not have: they grow in the report folder.
+
+After Play the Editor reads the kept files and writes the section "Profiler: where the time went" into report.md: for each event the items
 with the most self time on the main and the render thread (a script method shows as `Class.Method()`, a wait for
 another thread or the GPU is marked "waiting"), the same for each file over every n-th frame, and the top 15 over all.
 The worst file stays loaded in the Profiler window. A report from a development build is read with Window > ReproShot >
@@ -709,14 +720,14 @@ its copy of the ring when it opens.
 
 | Item | Support |
 |---|---|
-| Unity | Unity 6000.0 or newer, as set in `package.json` |
+| Unity | Unity 6000.0 or newer, as set in `package.json`. Tested in Unity 6.6 and 6.7 |
 | Render pipelines | URP, HDRP and Built-in, tested in Unity 6. A custom pipeline is expected to work and is not tested |
 | Packages | Input System 1.11.0 or newer, installed as a dependency |
 | Input | Active Input Handling must be `Input System Package (New)` or `Both` |
 | Editor | Windows, macOS and Linux. The Game view must be visible, or video and capture wait and log a warning |
 | WebGL | Capture works. The video does not, because WebGL has no AsyncGPUReadback |
 | VR | PC VR (OpenXR) is tested. Quest standalone (Android) is not tested. The cost in VR is not measured |
-| In-game form | IMGUI, so it draws in any render pipeline. It is not shown while an XR headset is active |
+| In-game form | IMGUI, so it draws in any render pipeline. It is not shown while an XR headset is active. Mouse and keyboard are tested, a real gamepad is not |
 | Release builds | Off, unless Also in release builds is on |
 
 ### Limits
@@ -745,7 +756,7 @@ its copy of the ring when it opens.
 
 A `clip.mp4` above the limit is encoded again with a lower bit rate before the send, so the ticket keeps its video. The clip in the snapshot folder stays as it is. A file that is still too large is left out, and the result names it. When Discord refuses a message as a whole, ReproShot sends it again without its largest file.
 
-A file over the limit is not sent and is named in a dialog after the send. A send tries up to 3 times on 429 and 5xx.
+A file over the limit is not sent. The preview marks it, and it is named after the send. A send tries up to 3 times on 429 and 5xx.
 
 GitHub, Jira, Linear and Trello tickets get the marker label and, when the AI labels are on, labels of the target. A public GitHub repo asks once per repo before it sends. The release `reproshot-snapshots` holds at most 1000 assets.
 

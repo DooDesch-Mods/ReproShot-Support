@@ -1,561 +1,254 @@
 # ReproShot how-to guides
 
-Each guide solves one task. Each step is one action. The line after a step names what you now see.
-
-Terms in these guides, part 1:
-
-- snapshot: the saved folder of one capture.
-- box: a marked rectangle on an image.
-- note: the text of one box.
-- title and description: the two text fields of a snapshot.
-- play session: all snapshots of one play mode run.
-
-Terms in these guides, part 2:
-
-- destination: GitHub, Jira, Linear, Trello, Discord, Slack or a webhook.
-- ticket: what a destination receives, which is an issue, a card or a message.
-- ReproShot window: `Window > ReproShot > Open ReproShot`.
-- setup window: `Window > ReproShot > Check Setup`.
-- Project Settings page: `Edit > Project Settings > ReproShot`.
+One guide per task. They assume that ReproShot is installed and that you saved at least one snapshot. If not, start with the [tutorial](tutorial.md).
 
 ## Guides
 
-Send snapshots:
+| Send | |
+|---|---|
+| GitHub issues with images and the whole snapshot | [Send a snapshot to GitHub](#send-a-snapshot-to-github) |
+| Tickets in your tracker | [Send a snapshot to Jira, Linear or Trello (Beta)](#send-a-snapshot-to-jira-linear-or-trello-beta) |
+| Messages in a channel, or a zip to your own server | [Send a snapshot to Discord, Slack or a webhook](#send-a-snapshot-to-discord-slack-or-a-webhook) |
+| Everything from one round of testing | [Send a whole play session](#send-a-whole-play-session) |
 
-- [Send a snapshot to GitHub](#send-a-snapshot-to-github)
-- [Send a snapshot to Jira, Linear or Trello (Beta)](#send-a-snapshot-to-jira-linear-or-trello-beta)
-- [Send a snapshot to Discord, Slack or a webhook](#send-a-snapshot-to-discord-slack-or-a-webhook)
-- [Send a whole play session](#send-a-whole-play-session)
+| Write less by hand | |
+|---|---|
+| The AI suggests notes, titles and descriptions | [Use AI suggestions](#use-ai-suggestions) |
+| The AI fills them while you go on | [Fill the title and description with Automatic fill](#fill-the-title-and-description-with-automatic-fill) |
 
-Write less by hand:
+| Extend and automate | |
+|---|---|
+| Level, seed or quest step in every report | [Add your own game fields](#add-your-own-game-fields) |
+| Reports from people who play your build | [Let testers report from a development build](#let-testers-report-from-a-development-build) |
+| Why the game stuttered, and where | [Find the lags of a play session](#find-the-lags-of-a-play-session) |
+| Checks and sends without an open Editor | [Validate and export on a build server](#validate-and-export-on-a-build-server) |
+| Claude Code or Cursor reads the snapshots | [Connect an AI agent over MCP](#connect-an-ai-agent-over-mcp) |
 
-- [Use AI suggestions](#use-ai-suggestions)
-- [Fill the title and description with Automatic fill](#fill-the-title-and-description-with-automatic-fill)
+Every setting, file and command is listed in [reference.md](reference.md). Every row of `Check Setup` is explained in [setup.md](setup.md).
 
-Extend and automate:
+## The settings page
 
-- [Add your own game fields](#add-your-own-game-fields)
-- [Let testers report from a development build](#let-testers-report-from-a-development-build)
-- [Find the lags of a play session](#find-the-lags-of-a-play-session)
-- [Validate and export on a build server](#validate-and-export-on-a-build-server)
-- [Connect an AI agent over MCP](#connect-an-ai-agent-over-mcp)
+You find it under `Edit > Project Settings > ReproShot`. It has one group per topic. Click a group to open it. A closed group shows in one line what is set. The search field of the settings window opens all groups, so it finds every field.
 
-These guides assume ReproShot is installed and you have saved at least one snapshot. For install and the first snapshot, read the README. For every project check, read [setup.md](setup.md). For every setting, file and command, read [reference.md](reference.md). For the reasons behind the behavior, read [explanation.md](explanation.md).
+Two headings tell you who gets a value:
 
-## How the Project Settings page is laid out
+- `For the team (committed)`: everyone gets it with the project. Commit `ProjectSettings/ReproShot.json` and `Assets/ReproShot/Resources/ReproShotSettings.asset`.
+- `Only for you (stays on this computer)`: tokens, keys, webhook URLs and your own choices. Tokens, keys and webhook URLs go to the keychain of your operating system, never into the project.
 
-The Project Settings page has one foldable group per topic. Click a group to open it. A closed group shows in one line what is set.
+Each token, key and webhook URL can also come from an environment variable, which then wins over the field. The names are in [reference.md](reference.md#secrets-environment-variables-and-keychain-names).
 
-- `Destinations` holds one fold per service. Each one tells how to connect it, has buttons that open the pages where you get a token or key, and ends with `Test connection` and `Send sample report`.
-- `For the team (committed)` above a field means that everyone gets the value with the project. These values are saved in `Assets/ReproShot/Resources/ReproShotSettings.asset` and `ProjectSettings/ReproShot.json`.
-- `Only for you (stays on this machine)` above a field means that the value stays with you: tokens, keys, webhook URLs, `Preview before sending` and your own AI choices. They are saved in `UserSettings/ReproShot.json` and in the OS keychain.
-- The search field of the settings window opens all groups, so it finds every field.
-
-## What every destination does with your data
-
-Read this once before you send the first ticket.
-
-- Every destination cleans its texts and its `.md`, `.txt` and `.json` attachments with the redaction patterns before sending. This includes text you typed in the ReproShot window.
-- Screenshots, video frames and `clip.mp4` are sent as captured. Redaction does not cover them.
-- The e-mail a tester typed in the in-game form is sent as typed to a webhook, Jira, GitHub and Trello. Discord and Slack redact it.
-- Tokens, keys and webhook URLs come from an environment variable, then the OS keychain, then EditorPrefs. GitHub reads the GitHub CLI login between the environment variable and the stored token. They are never written into the project.
+What a report contains and what the redaction covers is in [data-and-privacy.md](data-and-privacy.md). The short version: texts are cleaned before a send, images and video go out as captured.
 
 ## Send a snapshot to GitHub
 
-Goal: one GitHub issue that holds the report, the images and a zip of the whole snapshot.
+You get one GitHub issue with the report, the images and a link to a zip of the whole snapshot.
 
-### Part 1: Set up GitHub
+### Connect GitHub
 
-1. Open `Edit > Project Settings > ReproShot`.
+1. Open `Edit > Project Settings > ReproShot`, then `Destinations`, then `GitHub`.
+2. Enter your repository in `GitHub repo (owner/name)`.
+3. Sign in, one of two ways:
+   - You use the GitHub CLI: run `gh auth login` in a terminal. The row `GitHub token` then says that the token comes from there.
+   - Otherwise select `Create GitHub token`. GitHub opens with the name and the permissions filled in. Under `Repository access`, select your repository, generate the token and paste it into `GitHub token`. It needs write access to Issues and Contents.
+4. Select `Test connection`. The line below names the result, and on a failure the cause and what to do.
 
-   You now see the Project Settings page.
+`Send sample report` creates an issue with a made-up report, so you see how a real one looks. Delete it afterwards.
 
-2. Open the group `Destinations`, then `GitHub`.
+### Send it
 
-   You now see the field `GitHub repo (owner/name)` and the toggle `Attach full snapshot (zip)`.
+1. Open `Window > ReproShot > Open ReproShot` and select a snapshot in the list.
+2. Select `GitHub` at the bottom right.
+3. Read the preview. It shows the text, the labels and every file that goes out.
+4. Select `Send`. It runs beside Unity, and `Cancel` stops it. If something goes wrong, the preview says what.
 
-3. Enter the repository as `owner/name` in the field `GitHub repo (owner/name)`.
+The line below the notes names the time and links the issue. In the list, the snapshot now reads `sent to GitHub`.
 
-   The value is saved in `ProjectSettings/ReproShot.json`. That file is a team value. Commit it.
+If the repository is public, a dialog lists what everyone will be able to see. ReproShot asks this once per repository. `Forget` in the settings makes it ask again. If the repository has no commits yet, ReproShot creates a first one with a `README.md`.
 
-Use one of the two options below.
+You do not want the preview every time? Turn off `Preview before sending` in the settings.
 
-Option A: use the GitHub CLI.
+### The zip of the whole snapshot
 
-4. Run `gh auth login` in a terminal.
+The issue links a zip with everything the snapshot folder holds, so a colleague or an AI agent can open it in full. To send issues without it, turn off `Attach full snapshot (zip)`.
 
-   You now see that the row `GitHub token` shows the text `From your GitHub CLI login (gh auth token).` instead of an input field. ReproShot keeps the token in memory for at most one minute.
-
-Option B: use a token.
-
-5. Select `Create GitHub token`.
-
-   You now see the token form on github.com. The name and the permissions are filled in.
-
-6. Under `Repository access`, select your repository. Check that Issues and Contents have write access, then generate the token.
-
-   You now see the token.
-
-7. Paste the token into the field `GitHub token`. You can set the environment variable `REPROSHOT_GITHUB_TOKEN` instead.
-
-   You now see a text that names where the token is stored. The order in which ReproShot reads the sources is in [reference.md](reference.md).
-
-8. Select `Test connection`.
-
-   You now see a result line. It says the test succeeded, or it names the cause of the failure and what to do. `Send sample report` creates one issue with a made-up report, which you can delete.
-
-### Part 2: Send one snapshot
-
-1. Open `Window > ReproShot > Open ReproShot`.
-
-   You now see the ReproShot window with the list of snapshots on the left.
-
-2. Select a snapshot in the left list.
-
-   You now see its image in the middle and its title, description and boxes on the right.
-
-3. Select the button `GitHub` in the footer of the right column.
-
-   You now see the preview window with the heading `Send to GitHub` and the repository name. The preview window opens because `Preview before sending` is on. It is on by default and is a toggle in the block `Only for you (stays on this machine)`.
-
-   If the repository is public, you first see the dialog `<repo> is a public repository.` It lists what becomes visible to everyone. Select `Send` to continue or `Cancel` to close the preview. ReproShot asks once per repository: after `Send` it remembers the repository in your personal settings, and later sends to it, single or bulk, skip the dialog. To make it ask again, select `Forget` in the block `Only for you (stays on this machine)`. If the repository has no commits yet, the dialog also says that ReproShot creates a first commit with a README.md.
-
-4. Read the title, description, notes and the list of files in the preview window.
-
-   You now see exactly what the issue receives.
-
-5. Select `Send` in the preview window.
-
-   You now see the preview close. No browser tab opens. The Console and the line under the save buttons show the link of the new issue. Skipped or failed files still open one dialog, and a snapshot with failed attachments is not marked sent, so the window shows no link.
-
-6. Check the line under the save buttons in the right column.
-
-   You now see `Sent to` followed by the destination, the time and the link of the issue. The row in the left list shows `sent to` and the destination.
-
-### Part 3: Control the snapshot zip
-
-The setting `Attach full snapshot (zip)` is on by default. The issue then links a zip of the whole snapshot.
-
-1. Open the Project Settings page and open `Destinations`, then `GitHub`.
-
-   You now see the toggle `Attach full snapshot (zip)`.
-
-2. Clear the toggle to send the issue without the zip. Leave it on to send the zip.
-
-   The choice is a team value in `ProjectSettings/ReproShot.json`.
-
-What the zip contains and where it goes:
-
-- The zip is a redacted copy of the snapshot folder. It does not contain `ai.json`.
-- Images, frames and the clip in the zip are copied as captured.
-- The zip is uploaded to the release `reproshot-snapshots` of the repository. The images of the issue are stored on the branch `reproshot-media` of the repository.
-- The first zip creates that release as a pre-release and its git tag. The tag can start release or tag workflows of the repository.
-- In a public repository, the zip and the images are public too.
-
-Limits:
-
-- A release holds at most 1000 assets.
-- A repository with immutable releases can refuse uploads to the published release.
-- A zip over 1900 MiB is packed again without the video frames and `clip.mp4`.
-- A zip that fails to upload never stops the issue. The issue is sent without the link and lists the files not uploaded.
+- The zip is a redacted copy of the folder. Images, video frames and the clip in it are as captured. AI suggestions are left out.
+- It is uploaded to the release `reproshot-snapshots` of your repository. The images of the issue go to the branch `reproshot-media`.
+- The first zip creates that release as a pre-release with a git tag. If a workflow of your repository runs on new tags or releases, it starts once.
+- A release holds at most 1000 files. A repository with immutable releases can refuse uploads.
+- Above 1900 MiB the video frames and `clip.mp4` are left out.
+- If the upload fails, the issue is created anyway and lists what is missing.
 
 ## Send a snapshot to Jira, Linear or Trello (Beta)
 
-Goal: one ticket per snapshot in your tracker. The buttons and settings of these three destinations say `(Beta)`.
+You get one ticket per snapshot in your tracker. These three are marked `(Beta)`.
 
-- All three destinations read the labels that the target already has.
-- With an AI provider, the AI picks fitting labels from that list and never adds one.
-- Every ticket also gets the label `reproshot`. Without an AI provider it gets only this label.
-- When the AI rewrites a ticket into the team language, the original notes go in a collapsed block named `Original notes`.
-- The setting `Ticket language` is in [reference.md](reference.md).
+### Connect Jira
 
-### Part 1a: Set up Jira
+1. Open `Edit > Project Settings > ReproShot`, then `Destinations`, then `Jira`.
+2. Enter the host name of your site in `Jira site`, for example `studio.atlassian.net`, and select `Confirm <your site>`. ReproShot sends your token only to a site you confirmed.
+3. Enter the short key of the project in `Jira project key`, for example `GAME`.
+4. Leave `Jira issue type` at `Bug`, or enter another type of that project.
+5. Enter the e-mail of your Atlassian account in `Jira account e-mail`.
+6. Select `Create Jira API token`, create one and paste it into `Jira API token`.
+7. Select `Test connection`. It creates no issue.
 
-1. Open `Edit > Project Settings > ReproShot`, open `Destinations`, then `Jira`.
+Jira accepts labels only when the field Labels is on the create screen of the project. Without it, the issue is created without labels and the Console says so. Files are limited to 10 MB. A larger video is made smaller first.
 
-   You now see the fields `Jira site`, `Jira project key`, `Jira issue type`, `Jira account e-mail` and `Jira API token`.
+### Connect Linear
 
-2. Enter the bare host name of your site in `Jira site`, for example `studio.atlassian.net`.
+1. Open the settings page, then `Destinations`, then `Linear`.
+2. Select `Create Linear API key`, create a personal key and paste it into `Linear API key`. Full access works. A limited key needs the permissions `Read` and `Create and update issues`, and access to your team.
+3. Select `Choose Linear team...` and pick your team.
+4. Select `Test connection`. It answers with your name and the team.
 
-   You now see a warning that the site is not confirmed, and a button named `Confirm` followed by your site.
+No button for a new key on Linear's page? An admin has turned off keys for members, under `Settings > Administration > API`.
 
-3. Select the button `Confirm <your site>`.
+Linear gets the images, not the video. Files are limited to 25 MB.
 
-   Result: the warning disappears. ReproShot sends the Jira token only to a site that you confirmed. The confirmation is stored in `UserSettings/ReproShot.json`, which is your own file.
+### Connect Trello
 
-4. Enter the short key of your Jira project in `Jira project key`, for example `GAME`.
+1. Open the settings page, then `Destinations`, then `Trello`.
+2. Select `Get Trello API key`. On Trello's page, create a Power-Up with any name, open its tab `Trello Auth`, generate an API key and copy it into `Trello API key`.
+3. Select `Get Trello token`, allow the access and paste the token into `Trello token`.
+4. Select `Choose Trello list...` and pick the board and the list.
+5. Select `Test connection`. It answers with the name of the list.
 
-   The value is saved in `ProjectSettings/ReproShot.json` for the team.
+Files are limited to 10 MB.
 
-5. Leave `Jira issue type` as `Bug`, or enter the name of another issue type of the project.
+### Send it
 
-   The value is saved in `ProjectSettings/ReproShot.json` for the team.
+1. Open `Window > ReproShot > Open ReproShot` and select a snapshot in the list.
+2. Select `Jira (Beta)`, `Linear (Beta)` or `Trello (Beta)` at the bottom right.
+3. Read the preview. Click a label that ends with `×` to leave it out, and click it again to take it back.
+4. Select `Send`.
 
-6. Enter the e-mail of your Atlassian account in `Jira account e-mail`.
-
-   The value is saved in `UserSettings/ReproShot.json`.
-
-7. Select `Create Jira API token` and create a token.
-
-   You now see the token on the Atlassian page.
-
-8. Paste the token into `Jira API token`. You can set `REPROSHOT_JIRA_TOKEN` instead.
-
-   You now see a text that names where the token is stored.
-
-9. Select `Test connection`.
-
-   You now see a result line. ReproShot sends sign-in and project requests, not an issue.
-
-Jira takes labels only when the field Labels is on the create screen of the project. Otherwise ReproShot sends the create request again without labels and the Console shows a warning. Each attachment is limited to 10 MB. A larger `clip.mp4` is made smaller first.
-
-### Part 1b: Set up Linear
-
-1. Open the Project Settings page and open `Destinations`, then `Linear`.
-
-   You now see the fields `Linear team ID` and `Linear API key`.
-
-2. Select `Create Linear API key` and create a personal API key.
-
-   You now see the key in Linear.
-
-3. Paste the key into `Linear API key`. You can set `REPROSHOT_LINEAR_KEY` instead.
-
-   You now see a text that names where the key is stored.
-
-4. Select `Choose Linear team...` and pick your team.
-
-   You now see its ID in `Linear team ID`. The value is saved in `ProjectSettings/ReproShot.json` for the team.
-
-5. Select `Test connection`.
-
-   You now see a result line with your name and the name of the team.
-
-Each Linear upload is limited to 25 MB. Linear gets the images and no `clip.mp4`.
-
-### Part 1c: Set up Trello
-
-1. Open the Project Settings page and open `Destinations`, then `Trello`.
-
-   You now see the fields `Trello list ID`, `Trello API key` and `Trello token`.
-
-2. Select `Get Trello API key`, create a Power-Up with any name and copy its API key.
-
-   You now have the API key in the clipboard.
-
-3. Paste the API key into `Trello API key`. You can set `REPROSHOT_TRELLO_KEY` instead.
-
-   You now see a text that names where the key is stored, and the button `Get Trello token` appears.
-
-4. Select `Get Trello token` and allow the access.
-
-   You now see the token on the Trello page.
-
-5. Paste the token into `Trello token`. You can set `REPROSHOT_TRELLO_TOKEN` instead.
-
-   You now see a text that names where the token is stored.
-
-6. Select `Choose Trello list...` and pick the board and the list.
-
-   You now see its ID in `Trello list ID`. The value is saved in `ProjectSettings/ReproShot.json` for the team.
-
-7. Select `Test connection`.
-
-   You now see a result line with the name of the list.
-
-Trello creates a card on the list. Each attachment is limited to 10 MB. Trello has no collapsible block, so the `Original notes` appear as a quote.
-
-### Part 2: Send one snapshot to Jira, Linear or Trello
-
-1. Open `Window > ReproShot > Open ReproShot` and select a snapshot in the left list.
-
-   You now see the snapshot in the middle and on the right.
-
-2. Select the button of your destination in the footer: `Jira (Beta)`, `Linear (Beta)` or `Trello (Beta)`.
-
-   You now see the preview window. It shows the target, the AI provider the text goes to, the title, the description, the notes, the label chips and the files with their sizes.
-
-3. Select a label chip that ends with `×` if you do not want that label. The marker label chip is fixed and cannot be removed.
-
-   You now see the chip struck out. Select the chip again to add it back.
-
-4. Select `Send` in the preview window.
-
-   You now see the preview close. The Console names the labels the destination took and shows the link of the new ticket. No browser tab opens, and the line under the save buttons shows the link when the destination returns one. Skipped or failed files still open one dialog, and a snapshot with failed attachments is not marked sent, so the window shows no link.
-
-For Jira, the first send needs the confirmed site from Part 1a. Without it, a dialog says so and offers `Open Settings`.
+Every ticket gets the label `reproshot`. With an AI provider, the AI also picks fitting labels, only from those your tracker already has. It can rewrite the ticket into the language of your team; your own notes then stay in the ticket under `Original notes`. Change the label or set the language under `Ticket marker label` and `Ticket language`.
 
 ## Send a snapshot to Discord, Slack or a webhook
 
-Goal: one message in a channel, or one zip posted to your own endpoint.
+You get one message in a channel, or one zip at your own endpoint.
 
-### Part 1: Set up one destination
+### Connect Discord
 
-Do one of the three sections below.
-
-#### Discord
-
-1. In Discord, open the settings of the channel (gear icon), open `Integrations > Webhooks`, select `New Webhook` and copy its URL.
-
-   You now have the URL in the clipboard.
-
-2. Open `Edit > Project Settings > ReproShot`, open `Destinations`, then `Discord`, and paste the URL into `Discord webhook URL`. You can set `REPROSHOT_DISCORD_WEBHOOK` instead.
-
-   You now see a text that names where the URL is stored.
-
-3. Select `Test connection`, then `Send sample report`.
-
-   You now see a test message in the channel, and then a report with images and a video.
+1. In Discord, open `Edit Channel > Integrations > Webhooks`, create a webhook and copy its URL.
+2. Open `Edit > Project Settings > ReproShot`, then `Destinations`, then `Discord`, and paste it into `Discord webhook URL`.
+3. Select `Test connection`. `Send sample report` posts a made-up report with images and a video.
 
 ![The settings page with the group Destinations open and the field for the Discord webhook URL](images/settings-discord.png)
 
-#### Slack (Beta)
+### Connect Slack (Beta)
 
-With a bot token, Slack gets the images and the video. With only an incoming webhook it gets the text.
-
-1. Open the Project Settings page, open `Destinations`, then `Slack (Beta)`, and select `Create Slack app`.
-
-   You now see Slack's page for a new app. The name and the two permissions ReproShot needs are filled in.
-
-2. Pick your workspace, create the app and select `Install to Workspace`. Your workspace may ask an admin to allow it.
-
-   You now see the app's page.
-
-3. Open `OAuth & Permissions` and copy the `Bot User OAuth Token`. It starts with `xoxb-`. Paste it into `Slack bot token`. You can set `REPROSHOT_SLACK_TOKEN` instead.
-
-   You now see a text that names where the token is stored.
-
-4. In Slack, open the channel and type `/invite @ReproShot`.
-
-   You now see that ReproShot joined the channel.
-
-5. Click the name of the channel and copy the channel ID at the bottom of the window. Paste it into `Slack channel ID`.
-
-   The value is saved in `ProjectSettings/ReproShot.json` for the team.
-
+1. Open the settings page, then `Destinations`, then `Slack (Beta)`, and select `Create Slack app`. Slack opens with the name and the permissions filled in.
+2. Pick your workspace, create the app and select `Install to Workspace`. In some workspaces an admin has to allow it.
+3. Open `OAuth & Permissions`, copy the `Bot User OAuth Token` (it starts with `xoxb-`) and paste it into `Slack bot token`.
+4. In Slack, type `/invite @ReproShot` in the channel.
+5. Click the name of the channel, copy the channel ID at the bottom of the window and paste it into `Slack channel ID`.
 6. Select `Test connection`, then `Send sample report`.
 
-   You now see a test message in the channel, and then a report with images and a video.
+Is text enough? Open `Incoming Webhooks` in your Slack app, turn on `Activate Incoming Webhooks`, select `Add New Webhook to Workspace` and paste the URL into `Slack webhook (text only)`. Slack takes no files this way.
 
-Text only: open your Slack app, open `Incoming Webhooks`, select `Add New Webhook to Workspace` and paste the URL into `Slack webhook URL (text only)`. You can set `REPROSHOT_SLACK_WEBHOOK` instead.
+### Connect your own webhook
 
-#### Webhook
+1. Open the settings page, then `Destinations`, then `Webhook`, and paste the address of your endpoint into `Webhook URL`.
+2. Does it need a login? Enter the value of the header in `Authorization (optional)`, for example `Bearer abc123`.
+3. Select `Test connection`. Your endpoint gets one POST with the field `test` set to `1`.
 
-1. Open the Project Settings page, open `Destinations`, then `Webhook`, and paste the URL of your endpoint into `Webhook URL`. You can set `REPROSHOT_WEBHOOK_URL` instead.
+### Send it
 
-   You now see a text that names where the URL is stored.
+1. Open `Window > ReproShot > Open ReproShot` and select a snapshot in the list.
+2. Select `Discord`, `Slack (Beta)` or `Webhook` at the bottom right.
+3. Check the preview and select `Send`.
 
-2. Optional: enter the value of the Authorization header, for example `Bearer abc123`, in `Authorization header (optional)`. You can set `REPROSHOT_WEBHOOK_AUTH` instead.
+What arrives:
 
-   You now see a text that names where the value is stored. ReproShot sends it as the Authorization header.
+| Destination | Text | Files |
+|---|---|---|
+| Discord | Title, description and notes, up to 1900 characters | Up to 8 images, `clip.mp4` and `report.md`, 20 MiB each. A larger video is made smaller first |
+| Slack, bot token | The same, up to 3800 characters | The same, 100 MiB each |
+| Slack, webhook | The same, plus the folder path on your computer | None |
+| Webhook | The fields `id`, `title`, `description` and `notes` of a multipart POST. Empty ones are left out | `snapshot`, the zip of the whole snapshot. Above 50 MB it goes without the video |
 
-3. Select `Test connection`.
-
-   Result: your endpoint receives one POST with the field `test` set to `1`.
-
-### Part 2: Send one snapshot
-
-1. Open `Window > ReproShot > Open ReproShot` and select a snapshot in the left list.
-
-   You now see the snapshot in the middle and on the right.
-
-2. Select the button of your destination in the footer: `Discord`, `Slack (Beta)` or `Webhook`.
-
-   You now see the preview window. Discord, Slack and Webhook show no language and no labels.
-
-3. Select `Send` in the preview window.
-
-   You now see the preview close and a line in the Console. The line under the save buttons names the destination.
-
-What each destination receives:
-
-- Discord: the title, the description and the notes as the message text, cut at 1900 characters. It receives up to 8 images, `clip.mp4` and `report.md` as files. Each file is limited to 20 MiB; a larger `clip.mp4` is made smaller first. The images are `annotated.png`, then `box-N.png` in box order, then the annotated video frames.
-- Slack with a bot token: the same as Discord, with the text cut at 3800 characters and files up to 100 MiB. With only a webhook: the text and the local folder path, no images.
-- Webhook: one multipart POST. The fields are `id`, `title`, `description` and `notes`. Empty fields are left out. The file `snapshot` is the zip of the whole snapshot, limited to 50 MB. Above the limit, the zip goes without the video frames and `clip.mp4`.
+The images are the marked screenshot, one close-up per box, then the marked video frames.
 
 ## Send a whole play session
 
-Goal: send every marked snapshot of one play session with one confirmation. Set up one destination first. For GitHub, use the GitHub guide above.
+Press `F8` as often as you like while you play, mark the snapshots later and send them all at once.
 
-### Part 1: Open the session
+### Pick the snapshots
 
-1. Open `Window > ReproShot > Open ReproShot`.
-
-   You now see the list of snapshots on the left. It has one header per day and play session.
-
-2. Select a play session header in the left list.
-
-   You now see the export panel on the right. Its heading names the session, and a line reads `N of M snapshots`. To send a free choice of snapshots, select several rows with Shift or Ctrl instead.
-
-3. Open the dropdown `Send to` and pick a destination.
-
-   You now see the count update and the button `Send N to <destination>`. If no destination is set up, the button reads `No destination set up`. The button `Set up` then opens the Project Settings page.
-
-4. Check the three filters `Only snapshots with boxes`, `Skip snapshots already sent` and `Skip snapshots marked Done`. All three are on by default.
-
-   You now see the count change when you change a filter. The dropdown `Status` is `All` by default.
+1. Open `Window > ReproShot > Open ReproShot` and click the header of a play session in the list. For a free choice, select several rows with Shift or Ctrl instead.
+2. Pick the destination under `Send to`. If none is set up yet, `Set up a destination` opens the settings.
+3. Check the filters. Snapshots without boxes, snapshots already sent there and snapshots marked Done are left out. Turn a filter off to include them. If nothing is left, the list says which filter hides them.
+4. Clear the checkbox of every snapshot you do not want to send.
 
 ![The panel for several snapshots: filters, destination, the review list and the button Send 6 to Discord](images/send-several.png)
 
-### Part 2: Fill and review
+A row shows a warning when something is off, for example a file that is too big for the destination. Click a row to open that snapshot and change its text.
 
-1. Select `Fill with AI`. This needs an AI provider (see the guide `Use AI suggestions`).
+When you go through the snapshots, press Tab or Ctrl+Enter in a box note. It opens the next one, and you can draw the next box right away.
 
-   You now see a progress bar `Filling k of N`, the seconds elapsed and a `Cancel` button. The AI writes a title and a description into empty fields only. Text you typed is kept.
+### Let the AI fill the gaps (optional)
 
-2. Wait until the status line reports the result.
+`Fill with AI` writes a title and a description into the empty fields. What you typed stays. It needs an AI provider, see [Use AI suggestions](#use-ai-suggestions). `Discard` on a row takes one back. Ctrl+Z takes the whole fill back while no text field has the focus.
 
-   You now see a chip per row: `AI filled`, `AI failed`, `AI title` or a warning. `AI title` marks a snapshot without a title whose title the AI writes on the send. An empty title or description is no warning. A warning, such as a file too big for the destination, is written out under the row.
+`AI titles, labels and language` works during the send, for GitHub, Jira, Linear and Trello. The AI picks labels, rewrites each ticket into the language of your team and writes a title where one is missing. That is one request per ticket. It is off by default. Without it, a missing title is the first sentence of your text, or the scene and the place.
 
-3. Read the review list. Each row shows a checkbox, a thumbnail, the title, the time, the box count, the size and a chip.
+### Send
 
-   You now see which snapshots will be sent.
+1. Select `Send N to <destination>`. Some destinations ask once before the first send, for example for a public GitHub repository.
+2. Go on working. The send runs in the background, also when you start Play mode.
+3. Read the report under the list. It has one row per snapshot, with the number of its ticket or the reason why it was not sent. Double-click a row to open the ticket.
 
-4. Clear the checkbox of a snapshot you do not want to send.
+`Retry failed` sends the failed ones again. `Copy links` copies a Markdown list for your chat or your notes. The dropdown on top shows earlier sends. `Cancel` or Esc stops after the tickets that are on their way, and `Send the rest` goes on later.
 
-   You now see the `Send` button count drop by one.
-
-5. Select a row to open that snapshot and edit its title or description. Do this when no fill or send is running.
-
-   You now see that snapshot in the middle and on the right.
-
-   To go on with the next snapshot from a box note, press Tab or Ctrl+Enter there. It acts like a click on the next row and puts the focus on the image, so you can drag the next box at once. On the last snapshot the key does nothing.
-
-6. To undo the fill, press Ctrl+Z while no text field has focus. To undo one snapshot, select `Discard` on its row.
-
-   You now see the fields empty again. A field you changed after the fill keeps your text.
-
-### Part 3: Send
-
-1. For GitHub, Jira, Linear or Trello: decide on `AI titles, labels and language`. It is off by default. When it is on, the AI picks labels and rewrites each ticket into the team language, with one request per ticket. In the same request it writes a title for each snapshot whose title is empty, in the ticket's language, and saves it into the snapshot; a snapshot with several boxes gets its main problem and `(+2 more)`. Turn this off with `Title untitled tickets` in the AI settings; then the title is the first sentence of the description, the capture note or a box note, or the scene and place when there is no text.
-
-   You now see a line under the switch that names its state. Without an AI provider the switch is disabled.
-
-2. For GitHub: decide on `Attach full snapshot (zip, <size>)`.
-
-   You now see the size of the ticked snapshots before packing in the label.
-
-3. Select the button `Send N to <destination>`.
-
-   You now see a consent dialog if the destination needs one. It appears once, before the first send. Examples are a public GitHub repository and an unconfirmed Jira site.
-
-4. Keep working while the progress bar reads `Sending k of N`. The send runs in the background: no dialog opens per ticket, and you can open other snapshots or enter Play mode. When Play mode reloads the scripts, the send goes on by itself after the reload.
-
-   You now see one chip per row change to `Sent #12` (GitHub) or `Sent`, and the report under the list fill in row by row. Unity's status bar shows the send as a background task. The Console shows one line per sent snapshot with its link.
-
-   When the send ends, the status bar names the count. If the ReproShot window was not in front, its tab reads `ReproShot 16 sent` (or `16 sent, 2 failed`) until you look at it.
-
-5. Read the report under the list. Drag the line above it to give it more room; select `×` to fold it.
-
-   You now see one row per ticket: its number, title, labels in the tracker's colours, and boxes, zip and size, or the reason it failed. `AI title` marks a title the AI wrote for an untitled snapshot. Select a row to see its details: the description, the notes, the text before the AI rewrite, the link and the folder. Double-click a row or select its number to open the ticket. `Retry failed` sends the failed ones again, `Copy links` copies a Markdown list, and the dropdown at the top shows earlier sends of these snapshots. The report is kept per project in `Library/ReproShot/send-history.json` and survives a restart of Unity.
-
-6. Select `Cancel` or press Esc outside a text field to stop sending.
-
-   You now see the progress stop and the unsent snapshots keep `Not sent`. For GitHub, a send that waits stops at once and a request already under way finishes first, so a ticket that exists is recorded.
-
-GitHub sends up to 4 snapshots at once. Sends run one at a time until the first ticket exists, because that send creates the media branch and the release. When GitHub answers with a rate limit, ReproShot logs a warning in the Console, waits for the time GitHub names (its Retry-After, else the reset time of its rate limit, at most 60 seconds per wait; the warning names which one), lowers the number of sends at once and tries the snapshot again. During the wait no request of the bulk send goes out. When the reset of the hourly limit is further away than the remaining tries can wait, the snapshot fails at once with "GitHub rate limit reached, resets at HH:mm" in your local time, and the other sends stop too. After 30 seconds without a rate limit it raises the number by one. The other destinations send one snapshot at a time.
-
-Before each send, ReproShot reads the snapshot again. A snapshot that lost its boxes, or was sent elsewhere in the meantime, is not sent. Its row shows the reason. A destination that uploads `clip.mp4` (Discord, Jira, Trello, webhook) gets the missing clips written first, one clip per Editor update, with a progress bar. A snapshot whose clip cannot be written is not sent. A snapshot with an attachment that failed to upload is not marked `Sent`. Its row shows `Not sent` and the Console names the attachment.
+- GitHub gets up to 4 tickets at once, the others one after another.
+- If GitHub asks ReproShot to slow down, the send waits and goes on by itself. If your hourly limit is used up, the row says when it resets.
+- A snapshot that lost its boxes or was sent in the meantime is skipped, and its row says so.
+- A ticket that lost a file reads `Created without` and the name of the file. The snapshot does not count as sent, and `Retry failed` leaves it out, so you do not get a second ticket by accident.
+- `no AI` on a row means that the AI gave no answer. The ticket went out as you wrote it.
 
 ## Use AI suggestions
 
-Goal: let an AI suggest a note per box, a title and a description. You decide on each suggestion. The AI writes into a field only after you accept.
+The AI looks at your boxes and suggests a note for each, a title and a description. Nothing counts until you accept it.
 
-### Part 1: Set the provider
+### Choose a provider
 
-1. Open `Edit > Project Settings > ReproShot` and open the group `AI suggestions`.
+1. Open `Edit > Project Settings > ReproShot`, then `AI suggestions`.
+2. Pick a `Provider`:
+   - `Claude Code (installed)` or `Codex CLI (installed)` use the login of that tool. No key needed.
+   - `Anthropic API (your key)` or `OpenAI API (your key)` need a key. Paste it into `API key`.
+3. Select `Test`. It checks the key and the model you chose, and uses no tokens.
 
-   You now see the dropdown `Default provider` for the team and, under `Only for you`, the dropdown `Provider`.
+The default models are the cheapest ones that read images. With an API key, a request costs about 0.1 cent, paid to your provider. `Default provider` sets one for the whole team.
 
-2. Pick one provider: `Anthropic API (your key)`, `OpenAI API (your key)`, `Claude Code (installed)` or `Codex CLI (installed)`.
+A request sends close-ups of the boxes, the marked screenshot, marked video frames and the text of the report to the provider. The redaction does not change images.
 
-   You now see more settings for that provider.
+### Get suggestions
 
-3. For an API provider, paste your key into `API key`. You can set `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` instead. ReproShot uses the environment variable when it is set.
+1. Open `Window > ReproShot > Open ReproShot` and select a snapshot with at least one box.
+2. Select `Get suggestions` at the top right. Before that, you can type two or three keywords into a field. The AI turns them into a full text in your language.
+3. In an empty field, the suggestion appears dimmed. Tab accepts it, Esc or typing discards it.
+4. In a field with keywords, the suggestion appears below, with `Accept`, `Discard` and a button that asks again.
 
-   You now see a text that names where the key is stored. Claude Code and Codex CLI use their own login and need no key.
+`Accept all` and `Discard all` handle every open suggestion. Ctrl+Z takes an accept back.
 
-4. Select the button `Test` next to the key.
-
-   You now see a result line. For an API provider the test lists the provider's models and uses no tokens. For a CLI it runs `<cli> --version`.
-
-- The default models are the cheapest ones that read images: `claude-haiku-5-5` for Anthropic, `gpt-6-luna` for OpenAI, `haiku` for Claude Code and `gpt-6-luna` for Codex CLI.
-- An API request with the default model costs about 0.1 cent.
-- Your own choices are stored in `UserSettings/ReproShot.json`. A team default provider and model is stored in `ProjectSettings/ReproShot.json`.
-
-The AI request sends close-ups of the boxes, the annotated capture, annotated video frames and the text of `report.md` to the provider. Redaction does not change the images.
-
-### Part 2: Ask for suggestions
-
-1. Open `Window > ReproShot > Open ReproShot` and select a snapshot that has at least one box.
-
-   You now see the AI bar at the top of the right column. It reads `AI ready`.
-
-2. Select `Get suggestions`.
-
-   You now see the AI bar show `Writing` with the seconds and a `Cancel` button.
-
-3. Wait until the request ends.
-
-   You now see suggested text. In an empty field, the suggestion appears dimmed inside the field and the line `Tab accepts · Esc discards` (a middle dot separates the parts) appears below it. In a field that holds keywords, a block below the field shows the suggestion with `Accept`, `Discard` and a retry button with a circular arrow.
-
-4. Press Tab in an empty field with a dimmed suggestion.
-
-   You now see the suggestion become normal text.
-
-5. To discard a dimmed suggestion instead, press Esc in the field. Typing in the field also discards it.
-
-   You now see the dimmed text disappear.
-
-6. Select `Accept all` or `Discard all` in the AI bar to handle every open suggestion at once.
-
-   You now see the open suggestions disappear.
-
-7. Press Ctrl+Z. After a Tab accept, keep the focus in that field and do not change its text. After `Accept` or `Accept all`, keep no text field in focus.
-
-   You now see the field as it was before the accept.
-
-A field is open for a suggestion when it is empty or holds keywords. In a box note or a description, keywords are a text under 40 characters, or a longer text that does not end with a sentence end. In a title, only the length counts. The AI expands keywords into the full text in their language. A box that shows no clear problem gets no note, and the window says `No clear problem seen here` with a button `Try again`.
+A finished text gets no suggestion: 40 characters or more that end like a sentence. If the AI sees no problem in a box, the note stays empty and the card says `No clear problem seen here`. Type a keyword and select `Try again`.
 
 ## Fill the title and description with Automatic fill
 
-Goal: the AI fills an empty title and description of a marked snapshot when you open the next snapshot. Text you typed is kept. This needs an AI provider (see the guide `Use AI suggestions`).
+The AI fills an empty title and description by itself when you go on to the next snapshot. What you typed stays, and box notes are never touched.
 
-1. Open `Edit > Project Settings > ReproShot` and open the group `AI suggestions`. Pick a provider first.
+1. [Choose a provider](#choose-a-provider).
+2. Turn on `Automatic fill` in the group `AI suggestions`. In the ReproShot window, the menu of the model name has the same switch, called `Automatic`.
+3. Mark a snapshot, then select the next one in the list. ReproShot fills the one you left in the background.
 
-   You now see the toggle `Automatic fill` below the provider settings. It is off by default and appears only when a provider is set.
-
-2. Select the toggle `Automatic fill`.
-
-   You now see the toggle on. In the ReproShot window, the AI bar reads `AI ready · automatic` (a middle dot separates the parts). The model chip of the AI bar has the same switch. It is named `Automatic` there.
-
-3. Open `Window > ReproShot > Open ReproShot` and select a snapshot that has a box, a note, a title or a description.
-
-   You now see that snapshot.
-
-4. Select another snapshot, or a session header, in the list.
-
-   Result: ReproShot fills the snapshot you left in the background. It writes only into an empty title and an empty description. Box notes stay as they are.
-
-5. Select the first snapshot again after the Console shows a line that starts with `[ReproShot] bulk fill done`.
-
-   You now see the filled title and description, unless the request failed. The Console names a failure.
-
-Automatic fill sends images and `report.md` of the snapshot to the provider, as the guide `Use AI suggestions` describes. The setting is personal and stored in `UserSettings/ReproShot.json`.
+It works for snapshots with a box, a note, a title or a description. If a request fails, the Console says why. The setting counts only for you. It sends the same data as [Get suggestions](#get-suggestions).
 
 ## Add your own game fields
 
-Goal: every snapshot records values from your game, for example the level or a seed.
+Put values from your game into every report, for example the level or the seed.
 
-The call is `ReproShot.AddField(string key, Func<string> value)` in the namespace `DooDesch.Repro`. The function is read at capture time on the main thread. It returns a string.
-
-### Part 1: Write the script
-
-1. Create the file `Assets/Scripts/ReproShotFields.cs`.
-
-   You now see the file in the Project window.
-
-2. Paste this complete script into the file:
+1. Create the script `ReproShotFields.cs`:
 
    ```csharp
    using DooDesch.Repro;
@@ -580,106 +273,104 @@ The call is `ReproShot.AddField(string key, Func<string> value)` in the namespac
    }
    ```
 
-   You now see no compile error in the Console.
+2. Add the component to an object in your scene.
+3. Press Play, then `F8`.
+4. In the ReproShot window, select `Show files` at the bottom right and open `report.md`. The list `Context` has the lines `Seed: 12345` and `Level: Forest`.
 
-3. Add the component to a game object in the scene that you play. Select the object, select `Add Component` and pick `ReproShotFields`.
+The search field of the ReproShot window finds these values too, so a search for `Forest` lists every snapshot from that level. They are in every ticket, in the zip and in what an AI agent reads.
 
-   You now see the component with the fields `Seed` and `Level` in the Inspector.
+Good to know:
 
-Rules for `AddField`:
-
-- Call it again with the same key to replace the function.
-- Call `ReproShot.RemoveField(key)` to remove a field.
-- A key that equals a built-in report line (`Time`, `Scenes`, `Build`, `System`, `Camera`), ignoring case and outer spaces, replaces that line's value instead of adding a second line. `Camera` matches the camera line, which is named `Camera <camera name>`. If several keys match, the last one wins.
-- ReproShot clears all fields at the start of every play mode run and every app start. Call `AddField` in `Awake`, `Start` or `OnEnable` each time.
-- If your function throws, the field value becomes `error: <message>` and the Console shows a warning.
-- The keys and the values pass the redaction patterns before they are written, when `Redact sensitive data` is on.
-- The class `ReproShot` is in the assembly `DooDesch.ReproShot`. The default `Assembly-CSharp` sees it. If you use your own `.asmdef`, add `DooDesch.ReproShot` to its references.
-
-### Part 2: Check the fields
-
-1. Press Play.
-
-   You now see the scene run in the Game view.
-
-2. Select the Game view tab so that the Game view is visible.
-
-   You now see the Game view in front.
-
-3. Press `F8`.
-
-   You now see the Console line `[ReproShot] saved <folder>` and a card with the picture in the Game view.
-
-4. Open `Window > ReproShot > Open ReproShot` and select the new snapshot.
-
-   You now see the snapshot. The search field of the window matches field names and values, so a search for `Forest` finds it.
-
-5. Select `Show files` in the footer of the right column.
-
-   You now see the file manager of your computer with `report.md` selected.
-
-6. Open `report.md` in a text editor.
-
-   You now see the list `## Context` with the lines `- Seed: 12345` and `- Level: Forest`.
-
-Where the fields show:
-
-- Window: the search field matches field names and values. The window has no separate panel for fields. The files hold them.
-- Snapshot folder: `snapshot.json` holds the list `fields`. `report.md` shows them under `## Context`.
-- Ticket: a GitHub issue body holds the text of `report.md`, so the `## Context` list is in the issue. Discord, Jira and Trello attach `report.md`. The GitHub zip and the webhook zip contain `snapshot.json`.
-- MCP: `get_snapshot` with `include` set to `report` returns the `## Context` list. With `include` set to `scene` it returns `snapshot.json` without its object list, with the `fields` list. The field `reporter e-mail` shows as `(hidden from agents)` in the report and is left out of the `fields` list.
-
-The check `state-fields` in the setup window reports whether a script under `Assets` calls `ReproShot.AddField`. See [setup.md](setup.md#state-fields).
+- The function runs when a snapshot is saved, on the main thread. If it throws, the value reads `error: <message>`.
+- The same key again replaces the function.
+- The keys `Time`, `Scenes`, `Build`, `System` and `Camera` replace the built-in line of that name.
+- All fields are cleared when Play mode or the app starts. Add them in `Awake`, `Start` or `OnEnable`.
+- The redaction also cleans keys and values.
+- Do you use your own `.asmdef`? Add `DooDesch.ReproShot` to its references.
 
 ## Let testers report from a development build
 
-Goal: a tester presses F8 in your build, types a note and selects Send. The report shows up in your Discord channel or on your Trello board, and you open the full snapshot in the Editor.
+A tester presses `F8` in your build, types a note and selects `Send`. The report arrives in your Discord channel or on your Trello board, and you open the whole snapshot in the Editor.
 
-### Part 1: Turn on the form
+### Turn on the form
 
-1. Open `Edit > Project Settings > ReproShot` and open the group `Player builds`. If the page shows the button `Create settings file`, select it first.
-
-   You now see the toggle `In-game report form`. It is off by default.
-
-2. Select the toggle `In-game report form`.
-
-   You now see the fields `Categories`, `Ask for an e-mail address`, `Form texts` and `Form look` become editable.
-
-3. Optional: select `Ask for an e-mail address`.
-
-   You now see the toggle on. The tester sees an optional e-mail field.
-
-4. Optional: edit `Categories` and `Form texts`.
-
-   Result: the form shows your words. An empty form text shows the English default.
-
-5. Optional: open `Form look` and set the accent colour, background, text colour, font, size and corners of your game's menus. `Show Screenshot` shows the picture that is about to be sent.
-
-   Result: the form looks like a part of your game.
-
-6. Optional, for testers with a gamepad: set `Gamepad binding (hold)` in the group `Capture`, for example the Select button.
-
-   Result: holding that button for 0.8 seconds takes a snapshot, like F8.
+1. Open `Edit > Project Settings > ReproShot`, then `Player builds`. If the page shows `Create settings file`, select it first.
+2. Turn on `In-game report form`.
+3. Optional: change `Categories` and `Form texts`, and turn on `Ask for an e-mail address`.
+4. Optional: open `Form look` and set the colours, the font, the size and the corners of your game's menus.
+5. Optional, for testers with a gamepad: set `Gamepad binding (hold)` in the group `Capture`, for example the Select button. Holding it for 0.8 seconds saves a snapshot.
 
 ![The report form over the game: screenshot, note, category, e-mail address, Send and Discard](images/report-form.png)
 
-With an upload URL and `Require player consent` on, `Allow upload` starts unticked. The button then reads `Save`, and the report stays on the tester's device. After a tick it reads `Send`.
+The form opens after each `F8` press and each `ReproShot.Capture` call. It does not open while a VR headset is active.
 
-The form works with mouse, keyboard and gamepad:
+It works with the mouse, the keyboard alone, or a gamepad:
 
 | Action | Keyboard | Gamepad |
 |---|---|---|
-| Send | Ctrl+Enter (Cmd+Enter) | A on `Send` |
+| Send | Ctrl+Enter (Cmd+Enter on a Mac) | A on `Send` |
 | Discard | Esc | B |
-| Move between the controls | Mouse | D-pad or left stick |
-| Change the category | Mouse | Left and right, or LB and RB |
-| Use the marked control | Mouse | A |
+| Next or previous control | Tab, Shift+Tab, arrow keys | D-pad or left stick |
+| Change the category | Left and right | Left and right, or LB and RB |
+| Use the marked control | Enter or Space | A |
 
-After text was typed, the first Esc or B only marks `Discard`, and the second one discards. On consoles and phones, A on a text field opens the system's on-screen keyboard. On a PC without a keyboard, the tester picks a category and sends without a note.
+The form names the buttons of the gamepad in use, for example Cross and Circle. After text was typed, the first Esc or B only marks `Discard`, and the second one discards. On consoles and phones, A on a text field opens the on-screen keyboard.
 
-The form shows after each F8 press and after each `ReproShot.Capture` call. It does not show after an automatic snapshot on an exception. It does not show while an XR headset is active.
+### Get the reports into Discord or Trello
 
-While the form is open, player input goes to the form and not to the game. Time keeps running, so a multiplayer session does not stall. ReproShot disables every enabled Input System action when the form opens and enables exactly those again when it closes, including when the form closes because ReproShot is disabled or destroyed. Actions that become enabled while the form is open, for example after a scene load, are disabled on the next frame and enabled again on close. The ReproShot capture key stays on. It also unlocks and shows the cursor and restores the old cursor state on close, unless the game changed the cursor in the meantime. A game that locks the cursor every frame takes it back at once and uses the events instead. The legacy Input Manager has no global switch, so ReproShot cannot block it. A game that reads `UnityEngine.Input` ignores its own input between the events `ReproShot.FormOpened` and `ReproShot.FormClosed`. The events also let any game pause itself:
+Everyone who has your game could read a webhook or token inside it. So the game sends to a small receiver of yours, and that one posts to Discord or Trello. A ready-made one comes with ReproShot.
+
+1. In `Player builds`, select `Copy receiver...` and pick a folder outside `Assets`.
+2. Follow the `README.md` in the new folder. It takes about ten minutes with a free Cloudflare account. The receiver also runs on your own server with Node.js.
+3. Paste its address into `Upload URL`. Never paste a Discord or Slack webhook here.
+4. Select `Send a test report`. If nothing arrives, the box below the button says why.
+
+`Max upload size (MB)` is 25. A larger snapshot goes without the video. Discord takes 20 MB per file, the free plan of Trello 10 MB.
+
+You would rather write your own receiver? What it gets is in [reference.md](reference.md#privacy-and-player-builds) under `Upload URL`.
+
+### Ask the player for consent
+
+`Require player consent` is on by default: nothing is uploaded before the player agrees. The form has a checkbox `Allow upload` for that. Until it is ticked, the button reads `Save` and the snapshot stays on the device.
+
+To ask in your own menu instead, call this from your dialog. A VR game always has to do that, because the form does not open while a headset is active:
+
+```csharp
+using DooDesch.Repro;
+using UnityEngine;
+
+public class ReproShotConsent : MonoBehaviour
+{
+    // Call this from the button of your consent dialog.
+    public void OnPlayerAnswered(bool agreed)
+    {
+        ReproShot.SetUploadConsent(agreed);
+    }
+}
+```
+
+ReproShot remembers the answer on the device, so you do not need to store it. It asks again when your upload URL moves to another host. Snapshots that waited on the device are sent once the player agrees. The details are in [reference.md](reference.md#class-reproshot-static).
+
+### Build and try it
+
+1. Make a development build. Release builds save snapshots only with `Also in release builds` in the group `Capture`.
+2. Start it, press `F8`, type a note and select `Send`. A line at the bottom of the screen shows `Sending...` and then `Sent`.
+3. Check your channel or your board.
+
+Without an upload URL, the snapshots are in the folder `ReproShots` inside `Application.persistentDataPath` of the device.
+
+### Open a report in the Editor
+
+1. Download the zip from the Discord message or the Trello card.
+2. Open `Window > ReproShot > Open ReproShot`, and drop the zip on the window. `Import` in the toolbar opens a file dialog instead. A copied snapshot folder works too.
+
+The snapshot is now in your list like one of your own.
+
+### Keep the game quiet while the form is open
+
+If your game uses the Input System, you have nothing to do. ReproShot turns the enabled actions off, shows the cursor and restores both when the form closes. Time keeps running, so a multiplayer session does not stall.
+
+If your game reads the old `UnityEngine.Input`, or should pause, use the two events:
 
 ```csharp
 using DooDesch.Repro;
@@ -706,346 +397,151 @@ public class PauseWhileReportForm : MonoBehaviour
 }
 ```
 
-Result: the Console shows `[ReproShot] game input locked` when the form opens and `[ReproShot] game input restored` when it closes.
+### Translate the form
 
-### Part 2: Send the reports to Discord or Trello
+If your game has several languages, call this each time the language changes:
 
-A webhook or token inside a game can be read by anyone who has the game. So the game sends to a small receiver of yours, and the receiver posts to Discord or Trello. ReproShot brings a ready-made one.
+```csharp
+using DooDesch.Repro;
+using UnityEngine;
 
-1. In the group `Player builds`, select `Copy receiver...` and pick a folder outside `Assets`.
+public class ReproShotLanguage : MonoBehaviour
+{
+    public void ApplyLanguage(string language)
+    {
+        // null goes back to the texts of the settings.
+        ReproShot.SetFormTexts(language != "de" ? null : new ReproShotFormTexts
+        {
+            title = "Problem melden",
+            prompt = "Was ist passiert, und was hast du erwartet?",
+            email = "E-Mail für Rückfragen, kommt ins Ticket (optional)",
+            allowUpload = "Upload erlauben",
+            send = "Senden",
+            saveNotice = "Bleibt auf diesem Gerät.",
+            save = "Speichern",
+            saved = "Auf diesem Gerät gespeichert",
+            discard = "Verwerfen",
+            sending = "Wird gesendet...",
+            sent = "Gesendet",
+            notSent = "Nicht gesendet, auf diesem Gerät gespeichert"
+        });
+    }
+}
+```
 
-   You now see the folder `reproshot-receiver` with a `README.md`.
-
-2. Follow the README. It takes about ten minutes with a free Cloudflare account. The receiver also runs on your own server with Node.js.
-
-   You now have an address such as `https://reproshot-receiver.<your-name>.workers.dev`.
-
-3. Enter the address in `Upload URL (HTTPS, or http on localhost)`. A localhost URL works only in the Editor and in desktop builds.
-
-   You now see `Require player consent` and `Max upload size (MB)` become editable. Without a URL, snapshots stay on the device.
-
-4. Select `Send a test report`.
-
-   You now see the test report in your channel or on your board. If it does not arrive, the box below the button says why.
-
-5. Leave `Require player consent` on. It is on by default.
-
-   Result: nothing is uploaded before the game calls `ReproShot.SetUploadConsent(true)` or the player ticks `Allow upload` in the form.
-
-6. Set `Max upload size (MB)`. The default is 25. Discord takes 20 MB per file, and Trello's free plan 10 MB.
-
-   Result: a larger zip is sent without the video frames and `clip.mp4`. The receiver does the same for the limit of its destination.
-
-You can also write your own receiver. It gets a multipart POST with the fields `id`, `note`, `category`, `email` and `info` (game, version, platform, scene, frame rate, graphics card), the file `preview` (the screenshot as a JPG) and the file `snapshot`. The snapshot is a zip. ReproShot tries up to 3 times on HTTP 429, HTTP 5xx and network errors. A zip that failed stays on the device. ReproShot sends up to 5 such zips at the next start, once uploads are allowed. A leftover over `maxUploadMb` is never sent. A leftover the server rejects (4xx other than 401, 403, 404, 408, 409, 423, 425, 429) is logged, skipped and kept, and the next zips are sent.
-
-The URL is embedded in the build. Anyone with the build can post to it, but nobody can read your webhook or tokens from it. Do not enter a Discord or Slack webhook here. See [setup.md](setup.md#upload-url).
-
-### Part 3: Ask the player for consent
-
-1. Create the file `Assets/Scripts/ReproShotConsent.cs`.
-
-   You now see the file in the Project window.
-
-2. Paste this complete script into the file:
-
-   ```csharp
-   using DooDesch.Repro;
-   using UnityEngine;
-
-   public class ReproShotConsent : MonoBehaviour
-   {
-       // Call this from the button of your consent dialog.
-       public void OnPlayerAnswered(bool agreed)
-       {
-           ReproShot.SetUploadConsent(agreed);
-       }
-   }
-   ```
-
-   You now see no compile error in the Console.
-
-3. Add the component to a game object in your first scene and call `OnPlayerAnswered` from your consent dialog.
-
-   You now see the Console line `[ReproShot] upload consent given` after the player agrees, or `withdrawn` after the player declines.
-
-ReproShot remembers the answer in PlayerPrefs on this device and loads it at the next start, so your game does not need to store it. ReproShot stores the host of the upload URL with the answer. When the upload URL points to another host later, ReproShot drops the answer, logs the old and the new host, and the form shows `Allow upload` unticked. A different path, port or scheme on the same host keeps the answer. An answer stored by an older version has no host and is dropped once. An answer given while the upload URL is empty or unreadable is stored without a host, so it is dropped once the URL is set. A `SetUploadConsent` call at start overrides the remembered answer, also the one the player gave in the form. A game that keeps its own copy of the answer updates it from `UploadConsentChanged`, or stops calling `SetUploadConsent` at start. The form also shows an `Allow upload` checkbox when there is an upload URL and `Require player consent` is on. It is the same consent: ticking it raises `UploadConsentChanged` and sends the snapshots that stayed on the device, and unticking it stops further uploads. Withdrawing consent keeps queued uploads waiting and stops started uploads before their next attempt. The zip stays on disk.
-
-`SetUploadConsent` can be called from any thread, for example from a `Task` callback. A call from another thread is posted to the main thread: `UploadConsent`, the stored answer and `UploadConsentChanged` change when it runs, usually in the next frame, and calls apply in the order they were made. A call made before ReproShot has started, or while no synchronization context exists, runs on the calling thread. ReproShot replaces the stored answer with its own at start, so a call made before that start does not stick. A call from an `UploadConsentChanged` handler runs at once.
-
-### Part 4: Build and test
-
-1. Build the game as a development build. Release builds record only when `Also in release builds` is on. That toggle is in the group `Capture`.
-
-   You now see the finished build.
-
-2. Start the build and press `F8`.
-
-   You now see the form with your texts. The tester types a note and selects `Send`. Without upload URL or consent, the button reads `Save` and the form says the snapshot stays on the device.
-
-   After `Send`, a small line at the bottom of the screen shows `Sending...` and then `Sent` with the snapshot id.
-
-3. Check your channel or board.
-
-   You now see the report with the note, the screenshot and the zip.
-
-A snapshot that stays on the device is in the folder `ReproShots` inside `Application.persistentDataPath`.
-
-### Part 5: Import the zip in the Editor
-
-1. Open `Window > ReproShot > Open ReproShot` and select `Import` in the toolbar.
-
-   You now see a file dialog titled `Import snapshot`.
-
-2. Download the zip from the Discord message or the Trello card, and pick it. You can also pick the `snapshot.json` of a snapshot folder.
-
-   You now see the snapshot in the left list. A zip with entries outside the snapshot folder stops the import, and a dialog says `Import failed`. A folder import copies the folder without `ai.json`.
-
-### Translate the form at runtime
-
-Use this when your game has several languages.
-
-1. Create the file `Assets/Scripts/ReproShotLanguage.cs`.
-
-   You now see the file in the Project window.
-
-2. Paste this complete script into the file:
-
-   ```csharp
-   using DooDesch.Repro;
-   using UnityEngine;
-
-   public class ReproShotLanguage : MonoBehaviour
-   {
-       // Call this each time the game language changes.
-       public void ApplyLanguage(string language)
-       {
-           if (language == "de")
-           {
-               ReproShot.SetFormTexts(new ReproShotFormTexts
-               {
-                   title = "Problem melden",
-                   prompt = "Was ist passiert, und was hast du erwartet?",
-                   email = "E-Mail für Rückfragen, kommt ins Ticket (optional)",
-                   allowUpload = "Upload erlauben",
-                   send = "Senden",
-                   save = "Speichern",
-                   discard = "Verwerfen",
-                   sending = "Wird gesendet...",
-                   sent = "Gesendet",
-                   notSent = "Nicht gesendet, auf diesem Gerät gespeichert"
-               });
-           }
-           else
-           {
-               ReproShot.SetFormTexts(null);
-           }
-       }
-   }
-   ```
-
-   You now see no compile error in the Console.
-
-3. Call `ApplyLanguage` when the language changes.
-
-   You now see the Console line `[ReproShot] form texts set by the game: Problem melden`. Passing `null` returns to the texts of the settings asset. An empty text field shows the English default.
+A text you leave out shows the English default. All fields are in [reference.md](reference.md#class-reproshotformtexts-serializable).
 
 ## Find the lags of a play session
 
-Goal: after each play session, a report of every hitch, freeze and hang, with its time, place and likely cause, as a
-GitHub issue. Recording is on by default and needs nothing for the report on disk; the upload uses the GitHub
-destination.
+ReproShot records the frame times while you play. After the session it tells you where the game lagged and what most likely caused it. This is on by default and needs no setup.
 
-### Part 1: Name the place and skip test runs
+### Read the report
 
-1. Register a field that names where the player is, with the key of **Session report > Place field** (default `place`):
+1. Play for more than a minute, then stop. If the game lagged or ran slow, the ReproShot window shows a note such as `3 lags in this session`.
+2. Select `Show report` in the note, or open `Window > ReproShot > Performance`.
 
-   ```csharp
-   ReproShot.AddField("place", () => currentRoom.name);
-   ```
+![The summary of a play session: 3 freezes, the timeline of the frame time and where the time went](images/performance.png)
 
-   ReproShot reads it every 2 seconds and once at each hitch. The report then has a per-place table and colored place
-   bands in its chart.
+From top to bottom:
 
-2. Skip sessions that are no real play, before the first scene loads:
+- **The first lines** say how the session ran, against which target, and what changed since the session before.
+- **The timeline** shows the frame time. Red triangles are freezes, orange ticks are hitches, white diamonds are your snapshots. Grey stretches were not measured, because the game was starting or paused or another window had the focus. Point at it to read the numbers of that second. Click a diamond to open the snapshot, or a triangle to find the lag in `Worst moments`.
+- **Where the time went** and **Code with the most time** name the causes: whether the CPU or the GPU was the limit, and which scripts took the most time. Point at a cause to see the name of Unity's profiler marker. Grey rows wait for another thread or belong to the Editor.
+- **Earlier sessions on this computer** has one bar per session. The higher the bar, the more late frames. The number on top counts the freezes. Click a bar to see that session.
 
-   ```csharp
-   [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-   static void SkipTestRuns() =>
-       PerfReport.SkipWhen = () => SceneManager.GetActiveScene().name.StartsWith("InitTestScene") ? "test run" : null;
-   ```
+`Upload as issue` sends the report to your GitHub repository. If GitHub is not set up yet, `Connect GitHub to upload` takes you there. After the upload, the button reads `Issue #n` and opens the issue. `Delete` removes the report from this computer.
 
-   You now see `[ReproShot] perf: not recording this session (test run)` in a test run.
+### Set the target
 
-### Part 2: Play and look at the note
+Without a headset the target is 60 fps, or less when your game or the monitor is slower. If your game aims for 120 or 144 fps, set `Screen Target Fps` in the group `Performance report`.
 
-1. Play for more than a minute (**Session report > Min Session Seconds**), then stop.
+### Keep the recording off a slow disk
 
-   You now see a note in the ReproShot window, for example `3 lags in this session`, with the length of the longest one.
-   A session without lags shows no note. The report is on disk in both cases.
+In the Editor, Unity's profiler files grow by up to 2 GB a minute while you play. If your project is on a slow disk, the recording itself can make the game stutter. Open the group `Performance report`, then `Session report`, and enter a folder on a fast disk in `Profiler Folder`, such as `D:/Temp`. The folder must exist. At the end the files move into the report.
 
-2. Click **Show report** in the note, or open **Window > ReproShot > Performance**.
+### Name the places
 
-   You now see the summary of Part 3.
+If you add a field called `place`, the report says in which room or level each lag happened, and the timeline shows the places as coloured bands:
 
-3. Optional: choose what happens after each session on this PC. In **Project Settings > ReproShot**, set **After each
-   session (this PC)**:
+```csharp
+ReproShot.AddField("place", () => currentRoom.name);
+```
 
-   - **Quiet note**: the note above. This is the default.
-   - **Always upload**: every report becomes a GitHub issue with the label `perf-report`, the chart and a zip of the
-     report. It sends to a public repository only after you confirmed that repository once.
-   - **Nothing**: no note. The report stays on disk.
-   - **Open the report window**: a window with the verdict and the buttons **Upload**, **Keep only** and **Discard**.
+ReproShot reads it every 2 seconds and at each hitch. Does your field have another name? Enter it in `Place field`.
 
-### Part 3: Read the summary
+### Choose what happens after a session
 
-1. In **Window > ReproShot > Open ReproShot**, click the header of a play session in the list, then **Performance**.
+Set `After each session` at the bottom of the Performance window. It counts for this computer only:
 
-   You now see the summary: a few sentences on how the session ran and what changed against the session before, the
-   key numbers with arrows, and a timeline of the frame time. Freezes are red triangles, hitches orange ticks, your
-   snapshots white diamonds, places the colored band below.
+| Choice | What happens |
+|---|---|
+| Quiet note | The note in the ReproShot window. This is the default |
+| Always upload | Every report becomes a GitHub issue with the label `perf-report` |
+| Nothing | No note. The report stays on disk |
+| Open the report window | The Performance window opens with the new report |
 
-   ![The summary of a play session: 3 freezes, the timeline of the frame time and where the time went](images/performance.png)
+### Skip automated tests
 
-   The first line names the target. Without a headset it is 60 fps, or less when your game or the monitor is slower. Does
-   your game aim for 120 or 144 fps? Set **Session report > Screen Target Fps** in the group `Performance report`.
+Sessions that nobody plays, such as test runs, can be left out. Return a reason before the first scene loads:
 
-2. Point at the timeline.
-
-   You now see the second under the pointer: the typical and the slowest frame, the main thread, render thread and GPU
-   time, and the place. Click a diamond to open that snapshot, click a triangle to find the lag in **Worst moments**.
-
-3. Read **Where the time went** and **Code with the most time**: the causes of the lost time, whether the CPU or the
-   GPU was the limit, and the scripts with the most self time. Grey items wait for another thread or belong to the
-   Editor.
-
-4. Click **Issue #n** to open the uploaded report, or **Upload as issue** when it was not uploaded.
-
-5. Read **Earlier sessions on this PC**: one bar per session, its height the share of late frames, the number on top
-   its freezes. Click a bar to see that session.
-
-   A session without snapshots has no header in the list: open it with **Window > ReproShot > Performance** or with
-   **Summary** in the window after Play.
+```csharp
+[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+static void SkipTestRuns() =>
+    PerfReport.SkipWhen = () => SceneManager.GetActiveScene().name.StartsWith("InitTestScene") ? "test run" : null;
+```
 
 ## Validate and export on a build server
 
-Goal: check the project and send snapshots without the Editor open. Each command runs Unity in batch mode.
+Check the project and send snapshots without an open Editor. Replace `Unity` with the path of your Unity executable and `.` with the path of your project.
 
-Replace `Unity` with the full path of your Unity executable. Replace `.` with the path of your project if it is not the current folder.
+### Check the project
 
-### Part 1: Validate the project
+```
+Unity -batchmode -quit -projectPath . -executeMethod DooDesch.Repro.Editor.ReproShotCI.Validate -logFile -
+```
 
-1. Run this command:
+The log has one line per check, then `[ReproShot] validate passed` or `[ReproShot] validate failed:` with the checks that failed. The exit code is 1 when a required check fails. A check you ignored counts as passed. This command only checks, it never fixes.
 
-   ```
-   Unity -batchmode -quit -projectPath . -executeMethod DooDesch.Repro.Editor.ReproShotCI.Validate -logFile -
-   ```
+### Send one snapshot
 
-   You now see one log line per check in the form `[ReproShot] check <id>: ok|FAIL|ignored - <state>`. `-logFile -` prints the log to the terminal.
-
-2. Read the last line.
-
-   You now see `[ReproShot] validate passed`, or `[ReproShot] validate failed:` followed by the failed check ids.
-
-3. Read the exit code.
-
-   Exit code 0 means no Required check failed. Exit code 1 means a Required check that is not ignored failed. Fixes never run in this command. The checks are in [setup.md](setup.md). A check that is ignored counts as passed.
-
-### Part 2: Export one snapshot
-
-1. Set the credentials of the destination as environment variables on the build server, for example `REPROSHOT_GITHUB_TOKEN` for GitHub. Set the other values (repository, project, team) in `ProjectSettings/ReproShot.json`, which you commit.
-
-   Result: the batch run finds the values without a window.
-
-2. Run this command:
+1. Set the token of the destination as an environment variable on the server, for example `REPROSHOT_GITHUB_TOKEN`. The repository or project comes from `ProjectSettings/ReproShot.json`, which you commit.
+2. Run:
 
    ```
    Unity -batchmode -projectPath . -executeMethod DooDesch.Repro.Editor.ReproShotCI.Export -reproShotSink github
    ```
 
-   You now see the log line `[ReproShot] export to GitHub done`, or `failed`.
+This sends the newest snapshot. Add `-reproShotDir <folder>` for another one. A public GitHub repository needs `-reproShotAllowPublic`, and Jira needs `-reproShotJiraSite <site>`, because nobody is there to confirm them. A snapshot that was already sent is sent again.
 
-3. Read the exit code.
+### Send a whole session
 
-   Exit code 0 means the snapshot was sent and recorded in `status.json`. 1 means the send failed, was declined, or was not recorded. 2 means a wrong argument.
+```
+Unity -batchmode -projectPath . -executeMethod DooDesch.Repro.Editor.ReproShotCI.ExportSession -reproShotSink github -reproShotSession <session id>
+```
 
-Flags of `Export`:
+Do not add `-quit` here. Unity would close before anything is sent. The session id is the field `session` in the `snapshot.json` of any snapshot of that session.
 
-- `-reproShotSink <id>`: the destination. The ids are `discord`, `github`, `slack`, `jira`, `linear`, `trello` and `webhook`.
-- `-reproShotDir <folder>`: the snapshot to send. Without it, the newest snapshot is sent.
-- `-reproShotAllowPublic`: required to send to a public GitHub repository that the user did not confirm before.
-- `-reproShotJiraSite <site>`: required for Jira. The value must equal the site in `ProjectSettings/ReproShot.json`, because a batch machine has no confirmed site.
+The same filters as in the window apply: only snapshots with boxes, not marked Done, not sent there before. Add `-reproShotFill` to let the AI fill empty titles and descriptions first, and `-reproShotTicketAi` for its labels and the ticket language.
 
-A snapshot that was already sent to that destination is sent again, with a warning in the log. The window asks first instead.
-
-### Part 3: Export a whole play session
-
-1. Find the session id. Read the field `session` in the `snapshot.json` of a snapshot, or call `list_snapshots` over MCP.
-
-   You now see a 12-character id.
-
-2. Run this command. Do not add `-quit`:
-
-   ```
-   Unity -batchmode -projectPath . -executeMethod DooDesch.Repro.Editor.ReproShotCI.ExportSession -reproShotSink github -reproShotSession <session id> -reproShotFill
-   ```
-
-   You now see the log line `[ReproShot] export session: N of M snapshots go to GitHub`.
-
-3. Wait until Unity exits.
-
-   Result: ReproShot sends after the start method has finished, so the process must stay open. `-quit` stops it before the send: Unity exits with code 0 and nothing is sent. ReproShot logs a warning when `-quit` is set.
-
-4. Read the exit code.
-
-   Exit code 0 means every selected snapshot was sent. 1 means a snapshot was not sent, none qualified, a snapshot changed after the filter, or the run took longer than ten minutes. A snapshot whose AI fill failed is not sent. 2 means a wrong argument.
-
-Flags of `ExportSession`:
-
-- `-reproShotSink <id>`: the destination, as for `Export`.
-- `-reproShotSession <session id>`: send the snapshots of one play session.
-- `-reproShotDirs <a;b;c>`: send a list of snapshot folders, separated by semicolons. Folder names count from the snapshot folder. Use this instead of `-reproShotSession`.
-- `-reproShotLimit <n>`: send only the first n snapshots. `n` must be above 0.
-- `-reproShotFill`: let the AI fill empty titles and descriptions first. This needs an AI provider. Without one, the run exits with 1 before anything is sent.
-- `-reproShotTicketAi`: let the AI pick labels and the ticket language for GitHub, Jira, Linear and Trello. Without this flag, tickets are sent as written. This needs an AI provider.
-- `-reproShotAllowPublic`: as for `Export`.
-
-The filters of the export panel apply: only snapshots with boxes, not marked Done, and not yet sent to that destination.
+All arguments and exit codes are in [reference.md](reference.md#5-command-line-methods-of-reproshotci).
 
 ## Connect an AI agent over MCP
 
-Goal: Claude Code or Cursor lists snapshots, reads reports and box close-ups, and sets the status of a snapshot.
+Claude Code, Cursor or another MCP client can then list your snapshots, read the reports with the close-ups and mark snapshots as done.
 
-Requirements:
-
-- Node.js 18 or newer. The server needs no `npm install`.
-- Open the Unity project once. The Editor copies the server to `Library/ReproShot/reproshot-mcp.mjs` and writes `Library/ReproShot/mcp.json` next to it.
-- After a package update, restart the server in your client.
-
-Every text the server returns passes the redaction of the project. Images are sent as captured. The e-mail a tester typed in the in-game form is never shown to agents. The Editor writes the redaction settings to `Library/ReproShot/mcp.json`. The server opens no port and talks over stdio.
+You need Node.js 18 or newer, and the project must have been open in Unity once: the Editor puts the server into `Library/ReproShot`. Nothing else to install. The server opens no port, and only fetching a snapshot from a GitHub issue uses the network.
 
 ### Claude Code
 
-1. Create the file `.mcp.json` in the Unity project folder. That is the folder that holds `Assets`.
-
-   You now see `.mcp.json` in the folder that contains `Assets`.
-
-2. Paste this JSON into the file:
+1. Create the file `.mcp.json` in the project folder, next to `Assets`:
 
    ```json
    { "mcpServers": { "reproshot": { "command": "node", "args": ["Library/ReproShot/reproshot-mcp.mjs"] } } }
    ```
 
-   You now see the file saved.
+2. Start `claude` in that folder and ask: `List my open ReproShot snapshots.`
 
-3. Start `claude` in that folder.
-
-   You now see Claude Code start with the server `reproshot` available.
-
-4. Ask: `List my open ReproShot snapshots.`
-
-   You now see the agent call `list_snapshots`. The answer lists snapshots newest first with folder, time, scene, play session, title, note, status, box count and last destination.
-
-To add the server from any folder, run this command with the absolute path of your project:
+To add the server from any folder instead, use the full path of your project:
 
 ```
 claude mcp add reproshot -- node <project>/Library/ReproShot/reproshot-mcp.mjs
@@ -1053,45 +549,31 @@ claude mcp add reproshot -- node <project>/Library/ReproShot/reproshot-mcp.mjs
 
 ### Cursor
 
-1. Create the file `.cursor/mcp.json` in your workspace.
-
-   You now see the file in the folder `.cursor`.
-
-2. Paste this JSON into the file:
+1. Create the file `.cursor/mcp.json` in your workspace:
 
    ```json
    { "mcpServers": { "reproshot": { "command": "node", "args": ["${workspaceFolder}/Library/ReproShot/reproshot-mcp.mjs"] } } }
    ```
 
-   You now see the file saved.
+2. If the Unity project is a subfolder of the workspace, add its name before `Library`, for example `${workspaceFolder}/MyGame/Library/...`.
+3. Ask: `List my open ReproShot snapshots.`
 
-3. If the Unity project is a subfolder of the workspace, write the subfolder name before `Library`. Example: `${workspaceFolder}/MyGame/Library/ReproShot/reproshot-mcp.mjs`.
+After an update of ReproShot, restart the server in your client.
 
-   Result: the path points to the server file.
+### What the agent can do
 
-4. Ask: `List my open ReproShot snapshots.`
+| Tool | What it does |
+|---|---|
+| `list_snapshots` | Lists snapshots, filtered by status, play session or words |
+| `get_snapshot` | Reads one snapshot: the report and the close-ups, and on request the full images, the scene data or the log |
+| `set_status` | Marks a snapshot open, sent or done |
+| `fetch_issue_snapshot` | Downloads the snapshot zip that a ReproShot GitHub issue links |
 
-   You now see the agent call `list_snapshots`.
+Texts pass the redaction of the project. Images are as captured. The e-mail address of a tester is never shown to an agent. All parameters are in [reference.md](reference.md#6-mcp-tools).
 
-### The four tools
+### Let the agent read a GitHub issue
 
-- `list_snapshots`: lists snapshots. Filters are `status` (`all`, `open`, `sent`, `done`), `session` (an id or `latest`), `search` and `limit` (default 50).
-- `get_snapshot`: reads one snapshot by `folder`. `include` takes `report`, `crops`, `annotated`, `screenshot`, `scene` and `log`. The default is `report` and `crops`.
-- `set_status`: sets `open`, `sent` or `done` for an existing snapshot. It writes `status.json` like the window.
-- `fetch_issue_snapshot`: downloads the zip that a ReproShot GitHub issue links and unpacks it into the snapshot folder.
+1. Log in with `gh auth login`, or set `REPROSHOT_GITHUB_TOKEN`. For a private repository, the login needs read access.
+2. Ask: `Fetch the snapshot of owner/repo#12 and tell me what is wrong.`
 
-### Fetch the snapshot of a GitHub issue
-
-1. Make a GitHub token available as `REPROSHOT_GITHUB_TOKEN`, `GH_TOKEN` or `GITHUB_TOKEN`. Alternatively, log in with `gh auth login`. A private repository needs read access.
-
-   Result: the server reads the token in that order and never logs it.
-
-2. Ask the agent: `Fetch the snapshot of owner/repo#12.` You can also give `https://github.com/owner/repo/issues/12`.
-
-   You now see the agent call `fetch_issue_snapshot`. The zip is unpacked into the snapshot folder.
-
-3. Ask the agent to read the snapshot with `get_snapshot`.
-
-   You now see the report of the downloaded snapshot. A folder that already exists is never overwritten.
-
-Only `fetch_issue_snapshot` talks to GitHub. Every other tool stays on this computer. Zips up to 2 GB are fetched.
+The zip is unpacked into your snapshot folder, so the snapshot also appears in the ReproShot window. A folder that already exists is never overwritten.

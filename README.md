@@ -23,7 +23,7 @@ There is no account and no server of ours. Nothing leaves your computer until yo
 2. Select ReproShot, then Download, then Import.
 3. The window `ReproShot: Getting started` opens by itself. If its first line names a problem, select `Fix`. If it asks for a restart, select `Restart now`.
 
-The window then leads you to your first ticket in three steps. To open it again, select `Window > ReproShot > Getting Started`.
+The window then leads you to your first ticket in three steps. Closed it halfway? `Window > ReproShot > Getting Started` goes on where you were.
 All project checks are under `Window > ReproShot > Check Setup` and explained in [setup.md](docs/setup.md).
 
 ## Your first snapshot without the start window
@@ -53,7 +53,6 @@ Later, the `Help` button in the ReproShot window has the documentation, all shor
 | Remove ReproShot | [uninstall.md](docs/uninstall.md) |
 
 Background for the curious: [explanation.md](docs/explanation.md) says why ReproShot works the way it does.
-[spec.md](docs/spec.md) and [ai-ux-design.md](docs/ai-ux-design.md) describe the full behavior for developers who extend it.
 
 ## Privacy in short
 
@@ -83,4 +82,4 @@ Read a snapshot in this order and stop once you know enough. You do not need the
 
 ---
 
-These pages describe ReproShot 1.1.0. The same files are in the package, in the folder `Documentation~`.
+These pages describe ReproShot 1.2.0. The same files are in the package, in the folder `Documentation~`.

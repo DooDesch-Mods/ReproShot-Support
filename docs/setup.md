@@ -1,65 +1,54 @@
 # ReproShot setup checks
 
-The setup window (`Window > ReproShot > Check Setup`) lists the checks in this file. Each check has one section below. The section
-name is the check id. The Docs button in a row opens this file in your default app.
+`Window > ReproShot > Check Setup` checks whether your project is ready for ReproShot and fixes the common problems. This page
+has one section per check. The `Docs` link of a row opens its section here.
 
-## First run
+You do not have to visit the window first: the start window `ReproShot: Getting started` runs the Required checks too and shows
+the first problem with its Fix.
 
-The window **Getting started** opens one time for each user and project, the first time the Editor loads ReproShot. It leads
-in three steps to the first ticket: take a snapshot, mark what is wrong, send it. Each step ticks itself off when it happened.
+## The setup window
 
-1. Open a Unity project that has the ReproShot package.
-   You now see the window **ReproShot: Getting started**. Its first line says that the project is ready, or names the first
-   Required check that fails, with its Fix button.
-2. To open it again, select `Window > ReproShot > Getting Started`, or **Help > Getting started** in the ReproShot window.
-3. To see every check, select `Window > ReproShot > Check Setup`.
-   You now see the setup window with a first line: `Everything is set up.`, `1 check needs attention.` or `N checks need attention.`
+The first line says `Everything is set up.` or how many checks need attention. Below, each row is one check: its name, one
+sentence about its state, and buttons.
 
-When the first line is `Everything is set up.` and a capture key is set, it adds `Press <key> in Play mode to save a snapshot.`
-
-ReproShot remembers that the start window opened in the Editor setting `ReproShot.SetupShown.<hash of the Assets path>`, and
-its steps in `ReproShot.Start.*`. 
-This setting is stored for each user. Batch mode never opens the window.
-
-## How the setup window works
-
-Each row shows one check: a title, one sentence with its state, and buttons.
-The window groups the rows under the headings Required, Recommended and Info.
-
-| Group | What a failing check means | Icon |
+| Group | What a failing check means | Mark |
 |---|---|---|
-| Required | ReproShot does not work, or data can leave the project. | Red error icon |
-| Recommended | Data, privacy or memory is at risk. | Yellow warning icon |
-| Info | The row only reports. It never fails. | Grey "i" |
+| Required | ReproShot does not work, or data can leave the project | Red `!` |
+| Recommended | Data, privacy or memory is at risk | Yellow `!` |
+| Info | Nothing. The row only reports | Grey `i` |
 
-A passing Required or Recommended check shows a green check mark.
+| Button | What it does |
+|---|---|
+| `Fix` | Repairs this row. It is there only when ReproShot can do that |
+| `Fix all` | Runs every Fix, except for ignored rows |
+| `Ignore` | The check no longer counts, for the whole team. The row stays in the list, dimmed. Saved as `ignore.<id>` in `ProjectSettings/ReproShot.json`, which you commit |
+| `Stop ignoring` | The check counts again |
+| `Check again` | Runs all checks. The window also does that each time you click into it |
+| `Open Project Settings` | Opens `Edit > Project Settings > ReproShot` |
+| `Docs` | Opens this page in the browser, at the section of the check. Without a network it opens the copy in the package |
+| `Test <destination>` | Sends one small request to a destination that is set up and says whether it works |
 
-The window has these buttons:
+ReproShot never installs a package from here and opens a web page only when you select `Docs`.
 
-- Fix: runs the fix of one row. A row has Fix only when the check fails and a fix exists.
-- Fix all: runs every Fix of failing Required and Recommended rows that are not ignored.
-- Ignore: marks a failing row as ignored for the whole team. The row stays in the list, dimmed, and shows `Ignored.` before its state. It stores `ignore.<id>` in `ProjectSettings/ReproShot.json`, a file the team commits.
-- Unignore: removes the ignore mark of a row.
-- Check again: loads `ProjectSettings/ReproShot.json` again and runs all checks. The window also runs all checks each time it gets focus.
-- Open Project Settings: opens the Project Settings page (`Edit > Project Settings > ReproShot`).
-- Docs: opens this file.
+## The start window
 
-ReproShot never installs packages and never opens web pages from the setup window.
-The `Test <destination>` buttons at the end of the window are described under [export-target](#export-target).
+The start window opens by itself one time per user and project, and never in batch mode. Closed it halfway? `Window > ReproShot >
+Getting Started` goes on at the same step. `Start again` on its last page goes back to step 1.
+Its state is kept in the Editor settings `ReproShot.SetupShown.<hash>` and `ReproShot.Start.*`, where the hash stands for the
+path of the project.
 
 ## settings-asset
 
-Recommended. Checks that a `ReproShotSettings` asset exists in a `Resources` folder. Without it, ReproShot uses default settings and you cannot change them.
+Info. Says whether the project has a settings file, a `ReproShotSettings` asset in a `Resources` folder. Without one ReproShot runs with its default settings, which is fine for a start.
 
-Fix: select Fix. It creates `Assets/ReproShot/Resources/ReproShotSettings.asset`.
-You now see the row turn green and the state name the asset path.
+To change the key, the video or privacy, select `Create`. It creates `Assets/ReproShot/Resources/ReproShotSettings.asset`. Commit the file, so the whole team has the same settings.
 
 ## input-handler
 
 Required. Checks `Edit > Project Settings > Player > Other Settings > Active Input Handling`. ReproShot reads the capture key and the VR buttons through the Input System. If only the old Input Manager is active, the capture key and the VR buttons do nothing.
 
 Fix: select Fix. It sets Active Input Handling to Both, so old input code keeps working. Unity applies the setting only after an Editor restart.
-You now see a dialog with the buttons Restart now and Later. In batch mode no dialog appears.
+A dialog offers `Restart now` and `Later`.
 
 If ReproShot cannot read the setting, the row is an Info row and the Console names the reason.
 
@@ -74,7 +63,6 @@ Fix: none. The row only reports.
 Recommended. Fails when the active build target is WebGL and the video length is above 0. WebGL cannot read frames back from the GPU, so the video stays empty and uses memory.
 
 Fix: select Fix. It sets `Length (s)` in the group Video replay of the Project Settings page to 0. It creates the settings asset first when there is none.
-You now see the row turn green.
 
 ## xr-trigger
 
@@ -86,18 +74,13 @@ Fix: none. The row only reports.
 
 Recommended. Fails when the capture binding is empty and the two VR bindings are not both set. Then only `ReproShot.Capture()` called from your code saves a snapshot.
 
-Fix: none. To set a trigger, follow these steps.
-
-1. Open `Edit > Project Settings > ReproShot`.
-   You now see the Project Settings page.
-2. Open the group Capture and enter a key in `Capture binding`, for example `<Keyboard>/f8`.
-   You now see the row turn green after you select Check again.
+Fix: none. To set a trigger, open `Edit > Project Settings > ReproShot`, then the group `Capture`, and enter a key in `Capture binding`, for example `<Keyboard>/f8`.
 
 If your code starts every snapshot, select Ignore on this row.
 
 ## release-builds
 
-Recommended. Fails when `Also in release builds` (section Capture) is on. Release builds then save snapshots and keep a video buffer in memory on every player's device. The Editor and development builds always capture.
+Recommended. Fails when `Also in release builds` (group `Capture`) is on. Release builds then save snapshots and keep a video buffer in memory on every player's device. The Editor and development builds always capture.
 
 Fix: none, because this is your choice. To turn it off, clear `Also in release builds` on the Project Settings page. To keep it on, select Ignore.
 
@@ -128,12 +111,8 @@ Every build stores the URL. Anyone with the build can send data to it. A webhook
 
 Fix for a failing URL:
 
-1. Select Fix.
-   You now see a dialog that asks `Clear the upload URL?`.
-2. Select Clear. Builds then keep snapshots on the player's device.
-   You now see the row turn green.
-3. Optional: enter the address of a receiver in the `Upload URL` field. `Copy receiver...` below the field gives you a ready-made one for Discord and Trello, see [how-to.md](how-to.md#let-testers-report-from-a-development-build).
-   You now see the field with your address.
+1. Select Fix, then `Clear`. Builds then keep snapshots on the player's device.
+2. Optional: enter the address of a receiver in the `Upload URL` field. `Copy receiver...` below the field gives you a ready-made one for Discord and Trello, see [how-to.md](how-to.md#let-testers-report-from-a-development-build).
 
 A `localhost` URL passes in the Editor and in Windows, macOS and Linux standalone builds.
 For every other build target, such as Android, iOS or WebGL, the row is a Recommended row that fails, because on a device `localhost` is the device itself. This case has no Fix. Change the field by hand.
@@ -155,18 +134,15 @@ The check uses the token and webhook patterns of the redactor:
 
 A match of `Bearer` or `Basic` followed only by letters counts as normal text and does not fail.
 
-Fix: none. Do these steps.
+Fix: none, because the old token has to be deleted at the provider:
 
 1. Open `ProjectSettings/ReproShot.json` and delete the line with the value. The row names the key.
-   You now see the file without the value.
-2. Create a new token at the provider and delete the old token there, because the old token is in the git history.
-   You now have a new token.
+2. Create a new token at the provider and delete the old token there, because it is still in the git history.
 3. Enter the new token on the Project Settings page. With `Secrets in the keychain` on, ReproShot stores it in your keychain.
-   You now see the row turn green after you select Check again.
 
 ## secret-storage
 
-Recommended. Fails when ReproShot stores your tokens, keys and webhook URLs in EditorPrefs as plain text. That happens when `Secrets in the keychain` (section Secrets) is off, or when the keychain is not available. Any program of your user account can read EditorPrefs.
+Recommended. Fails when ReproShot stores your tokens, keys and webhook URLs in EditorPrefs as plain text. That happens when `Secrets in the keychain` (group `Destinations`) is off, or when the keychain is not available. Any program of your user account can read EditorPrefs.
 
 ReproShot uses the Windows Credential Manager, the macOS Keychain (`security`) or the Secret Service on Linux (`secret-tool`).
 
@@ -195,8 +171,7 @@ Team values such as `github.repo` come from `ProjectSettings/ReproShot.json`.
 The row lists a configured destination that cannot send yet as not ready, with the reason. Jira is an example before its site is confirmed.
 When no destination is configured, snapshots stay on your computer. This is allowed.
 
-Fix: none. To check a destination, select the button `Test <destination>` at the end of the setup window.
-You now see the result of the test as one line next to the button.
+Fix: none. To check a destination, select the button `Test <destination>` at the end of the setup window. The result stands next to it.
 
 ## privacy
 
@@ -209,7 +184,7 @@ ReproShot hides your home folder (as `~`) in both cases.
 
 Redaction changes text only. Screenshots, video frames and `clip.mp4` are saved as captured. Text you type in the ReproShot window after the capture is saved unchanged in `marks.json` and `report.md`. Each destination cleans the text when it sends the ticket.
 
-Fix: none. Open the Project Settings page, section Privacy, and turn on `Redact sensitive data`. Or select Ignore.
+Fix: none. Open the Project Settings page, group `Privacy`, and turn on `Redact sensitive data`. Or select Ignore.
 
 ## state-fields
 
@@ -219,18 +194,10 @@ Fix: none. The row never blocks anything.
 
 ## CI
 
-This section runs the checks on a build server. `<path>` is the project folder, the folder that holds `Assets`.
+The same checks run on a build server. `<path>` is the folder that holds `Assets`.
 
-1. Run this command.
+```
+Unity -batchmode -quit -projectPath <path> -executeMethod DooDesch.Repro.Editor.ReproShotCI.Validate -logFile -
+```
 
-   ```
-   Unity -batchmode -quit -projectPath <path> -executeMethod DooDesch.Repro.Editor.ReproShotCI.Validate -logFile -
-   ```
-
-   `-logFile -` prints the Unity log to the terminal.
-   You now see one line per check: `[ReproShot] check <id>: ok|FAIL|ignored - <state>`.
-
-2. Read the exit code.
-   You now see exit code 1 when a Required check fails that is not ignored. Otherwise you see exit code 0.
-
-Fixes never run in CI.
+The log has one line per check: `[ReproShot] check <id>: ok|FAIL|ignored - <state>`. The exit code is 1 when a Required check fails that is not ignored, else 0. Fixes never run in CI.

@@ -13,7 +13,7 @@ the screenshot. The whole snapshot is attached as a zip, which you open with **I
 
 ## Option A: Cloudflare Workers
 
-You need a Cloudflare account (the free plan is enough to start) and [Node.js](https://nodejs.org) 22 or newer. Setup
+You need a Cloudflare account (the free plan is enough to start) and [Node.js](https://nodejs.org) 22.19 or newer. Setup
 takes about ten minutes.
 
 1. In Unity, open `Edit > Project Settings > ReproShot`, section **Player builds**, and click **Copy receiver...**. Pick a
@@ -29,9 +29,9 @@ takes about ten minutes.
 
    The first command opens your browser. The second prints the address of your receiver, for example
    `https://reproshot-receiver.<your-name>.workers.dev`. The third asks for the webhook URL.
-4. Open the address in a browser. You now see `Reports go to: Discord`.
-5. Paste the address into **Upload URL** in the ReproShot settings and click **Send a test report**. You now see the
-   report in your channel.
+4. Open the address in a browser. It says `Reports go to: Discord`.
+5. Paste the address into **Upload URL** in the ReproShot settings and click **Send a test report**. The
+   report appears in your channel.
 
 ## Option B: your own server
 
@@ -52,7 +52,7 @@ Set these three instead of `DISCORD_WEBHOOK`, or in addition to it:
 
 | Name | Where to find it |
 |---|---|
-| `TRELLO_KEY` | The API key of your Power-Up at <https://trello.com/power-ups/admin> |
+| `TRELLO_KEY` | The API key of your Power-Up at <https://trello.com/apps/admin>, tab **Trello Auth** |
 | `TRELLO_TOKEN` | The **Token** link next to that key |
 | `TRELLO_LIST` | Open a card of the list, add `.json` to its address and copy `idList` |
 
