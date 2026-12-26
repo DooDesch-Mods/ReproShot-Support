@@ -343,6 +343,7 @@ A field shows no input when its environment variable is set. The table lists the
 | Entry | Default | Meaning |
 |---|---|---|
 | Preview before sending | On | Opens a preview of the ticket (text, labels, language, files, host) before each send |
+| Webhooks as a file | - | `Export...` writes the Discord, Slack and own webhook of this project into a `.env` file outside of the project. `Import...` stores the webhooks of such a file on this computer. See [how-to.md](how-to.md#give-your-team-the-webhooks) |
 | Public GitHub repos remembered | None | The repos you confirmed with `Send`. `Forget` clears them, so the next send to a public repo asks again |
 
 The Jira API token is sent only to a site that you confirmed with the Confirm button.
@@ -401,6 +402,7 @@ The setup check `team-secrets` fails when a value in this file looks like a toke
 | `ai.provider`, `ai.model.<provider>`, `ai.effort`, `ai.auto` | Provider, model per provider, effort, Automatic fill |
 | `send.ask` | Preview before sending |
 | `feedback.sounds`, `feedback.volume`, `feedback.reducedMotion` | Sounds (`Off`, `Important` or `All`), volume, Reduced motion |
+| `perf.profilerFolder` | Folder for the profiler files of a running session |
 | `jira.email`, `jira.siteConfirmed` | Jira account e-mail, and the Jira site you confirmed |
 | `secrets.keychain` | Secrets in the keychain |
 | `project.id` | Made-up name of this project, part of the names of its webhook addresses in the keychain |
@@ -697,7 +699,7 @@ the `profilerKeepChunks` (6) files with the most time over budget and deletes th
 takes about 10 ms, on a slow disk up to seconds. That frame and the two after it are left out, because with a headset
 Unity reports a long frame one or two frames late. Release builds have no capture.
 
-`profilerFolder` (**Profiler Folder**, empty) names a folder on a fast disk for these files, in the Editor only. They grow
+**Profiler folder** (`perf.profilerFolder`, only for you, empty) names a folder on a fast disk for these files, in the Editor. They grow
 there in `ReproShot-capture` while the session runs, and the kept ones move into the report at the end. Empty, or a folder
 that this computer does not have: they grow in the report folder.
 
