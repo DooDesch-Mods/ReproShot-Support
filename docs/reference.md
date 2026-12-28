@@ -698,6 +698,8 @@ recording starts and at the end.
 the `profilerKeepChunks` (6) files with the most time over budget and deletes the others at once. Starting a new file
 takes about 10 ms, on a slow disk up to seconds. That frame and the two after it are left out, because with a headset
 Unity reports a long frame one or two frames late. Release builds have no capture.
+Only the profiler's CPU area is on while the capture runs, and the areas you had chosen come back at the end. With the
+others on, Unity keeps their data in memory until Play ends, which can fill the memory in a long session.
 
 **Profiler folder** (`perf.profilerFolder`, only for you, empty) names a folder on a fast disk for these files, in the Editor. They grow
 there in `ReproShot-capture` while the session runs, and the kept ones move into the report at the end. Empty, or a folder

@@ -83,4 +83,4 @@ Read a snapshot in this order and stop once you know enough. You do not need the
 
 ---
 
-These pages describe ReproShot 1.2.0. The same files are in the package, in the folder `Documentation~`.
+These pages describe ReproShot 1.2.1. The same files are in the package, in the folder `Documentation~`.

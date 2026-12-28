@@ -3,6 +3,13 @@
 All notable changes to this package are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the package uses [Semantic Versioning](https://semver.org/).
 
+## [1.2.1] - 2026-12-28
+
+### Fixed
+
+- **Long play sessions no longer fill the memory.** The performance report recorded areas of Unity's profiler that it never
+  reads. It now records the CPU area only.
+
 ## [1.2.0] - 2026-12-26
 
 ### Added
